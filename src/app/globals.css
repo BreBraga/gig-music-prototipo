@@ -1,26 +1,194 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  GigMusic — sistema de tokens.
+
+  A base escura vem do logo (branco sobre preto) e é a mesma paleta do modo
+  escuro de proposta.html, para que o cliente reconheça a mesma mão. O modo
+  claro usa os neutros quentes da proposta.
+
+  --breu é o fundo da página. --contraste é a cor que se lê *sobre* um
+  preenchimento de acento. No escuro os dois coincidem; no claro, não: o
+  âmbar claro pede texto escuro, o âmbar escuro pede texto branco. Guardar
+  isso num token só era a armadilha que travava o tema claro.
+*/
+
+:root,
+:root[data-theme="dark"] {
+  /* superfícies */
+  --breu: #08090a;
+  --surface: #111214;
+  --surface-2: #191b1e;
+  --surface-3: #212429;
+
+  /* traços */
+  --line: #232529;
+  --line-soft: #1b1d20;
+
+  /* texto */
+  --ink: #f2f0ec;
+  --ink-2: #a29d94;
+  --ink-3: #928e86;
+
+  /* acento único */
+  --amber: #e0b25f;
+  --amber-lift: #efc880;
+  --amber-dim: #6b5227; /* só traço/borda */
+  --amber-suave: #3a2d14; /* só fundo tingido, com --amber por cima */
+
+  /* estados financeiros — dessaturados, para não brigar com o âmbar */
+  --pago: #7fb79a;
+  --pago-dim: #23342c;
+  --aguardando: #928e86;
+  --aguardando-dim: #26282c;
+  --vencido: #e08a75;
+  --vencido-dim: #3a2521;
+
+  /* o que se lê sobre âmbar, verde ou vermelho preenchidos */
+  --contraste: #08090a;
+}
+
+:root[data-theme="light"] {
+  --breu: #ffffff;
+  --surface: #f7f6f4;
+  --surface-2: #efede9;
+  --surface-3: #e4e2dc;
+
+  --line: #dedcd6;
+  --line-soft: #ebe9e4;
+
+  --ink: #0e0f11;
+  --ink-2: #55524c;
+  --ink-3: #68645d;
+
+  --amber: #845d1a;
+  --amber-lift: #6e4e17;
+  --amber-dim: #c9a96a;
+  --amber-suave: #f3e8cf;
+
+  --pago: #2e6b4e;
+  --pago-dim: #dfede4;
+  --aguardando: #6b6760;
+  --aguardando-dim: #e9e7e2;
+  --vencido: #9c2b19;
+  --vencido-dim: #f6e1dc;
+
+  --contraste: #ffffff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-breu: var(--breu);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+
+  --color-amber: var(--amber);
+  --color-amber-lift: var(--amber-lift);
+  --color-amber-dim: var(--amber-dim);
+  --color-amber-suave: var(--amber-suave);
+
+  --color-pago: var(--pago);
+  --color-pago-dim: var(--pago-dim);
+  --color-aguardando: var(--aguardando);
+  --color-aguardando-dim: var(--aguardando-dim);
+  --color-vencido: var(--vencido);
+  --color-vencido-dim: var(--vencido-dim);
+  --color-contraste: var(--contraste);
+
+  /* Archivo só aparece em caixa alta destravada e em números grandes.
+     Plex Sans carrega o texto corrido. Plex Mono é o mostrador: dinheiro,
+     hora, competência. A separação de papéis é o que faz as três vozes
+     soarem distintas. */
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--breu);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--breu);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- a etiqueta da casa: caixa alta, entreletra larga ---------- */
+/* Ecoa o "G I G  M U S I C" do logo. É o único lugar onde Archivo aparece
+   em texto pequeno. */
+
+.etiqueta {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ---------- foco visível, sempre ---------- */
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---------- o logo é arte branca sobre preto ----------
+   No escuro, `screen` derruba o fundo preto do JPEG e a marca assenta sobre
+   qualquer superfície sem retângulo aparente.
+
+   No claro, `screen` apagaria a arte branca junto com o fundo. Inverter
+   primeiro transforma o arquivo em arte preta sobre branco, e aí `multiply`
+   derruba o branco e preserva o traço. */
+
+.marca {
+  mix-blend-mode: screen;
+}
+
+:root[data-theme="light"] .marca {
+  filter: invert(1);
+  mix-blend-mode: multiply;
+}
+
+/* ---------- ícones que dependem do tema ---------- */
+/* Os dois são renderizados; o CSS esconde um. Sem estado no cliente, não há
+   descompasso de hidratação nem ícone piscando na primeira pintura. */
+
+:root[data-theme="light"] .so-escuro {
+  display: none;
+}
+
+:root:not([data-theme="light"]) .so-claro {
+  display: none;
+}
+
+/* ---------- números ---------- */
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
