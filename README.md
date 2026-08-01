@@ -13,6 +13,17 @@ npm install
 npm run dev
 ```
 
+## Publicar
+
+O `vercel.json` declara `framework: nextjs` de propósito. Sem isso, um projeto
+configurado como estático publica os arquivos crus sem rodar `next build` — e
+a raiz responde 404, porque não existe `index.html`. É a mesma configuração
+que serve um HTML avulso e que **não** serve uma aplicação.
+
+O `engines.node` no `package.json` está lá pelo mesmo motivo: o Next 16 exige
+Node 20.9 ou superior, e ambiente fixado em Node 18 quebra o build na
+primeira linha.
+
 Abre em <http://localhost:3000> e redireciona para `/admin`.
 
 ## As oito telas
