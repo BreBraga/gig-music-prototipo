@@ -49,9 +49,18 @@ export function Anel({
   const lista: FatiaDoAnel[] =
     fatias ?? [{ chave: "unica", fracao: fracao ?? 0, cor }];
 
-  // Cada fatia começa onde a anterior parou. O deslocamento é negativo
-  // porque o dashoffset anda no sentido contrário ao do traço.
-  let acumulado = 0;
+  const limita = (n: number) => Math.max(0, Math.min(1, n));
+  const volta = 2 * Math.PI * raio;
+
+  /* Cada fatia começa onde a anterior parou. O deslocamento é negativo
+     porque o dashoffset corre no sentido contrário ao do traço. Somar as
+     anteriores a cada passo custa nada — são três fatias — e evita
+     mutar durante a renderização. */
+  const arcos = lista.map((fatia, i) => ({
+    fatia,
+    deslocamento:
+      -volta * lista.slice(0, i).reduce((t, f) => t + limita(f.fracao), 0),
+  }));
 
   return (
     <svg
@@ -69,22 +78,16 @@ export function Anel({
         stroke="var(--surface-3)"
         strokeWidth={espessura}
       />
-      {lista.map((f) => {
-        const [traco, lacuna] = tracoDeArco(raio, f.fracao);
-        const deslocamento = -2 * Math.PI * raio * acumulado;
-        // `acumulado` é reiniciado a cada chamada do componente, então a
-        // mutação não vaza entre renders; é só o acumulador do laço de
-        // fatias.
-        // eslint-disable-next-line react-hooks/immutability
-        acumulado += Math.max(0, Math.min(1, f.fracao));
+      {arcos.map(({ fatia, deslocamento }) => {
+        const [traco, lacuna] = tracoDeArco(raio, fatia.fracao);
         return (
           <circle
-            key={f.chave}
+            key={fatia.chave}
             cx="21"
             cy="21"
             r={raio}
             fill="none"
-            stroke={f.cor}
+            stroke={fatia.cor}
             strokeWidth={espessura}
             strokeDasharray={`${traco} ${lacuna}`}
             strokeDashoffset={deslocamento}
