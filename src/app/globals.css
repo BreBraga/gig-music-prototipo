@@ -46,6 +46,12 @@
 
   /* o que se lê sobre âmbar, verde ou vermelho preenchidos */
   --contraste: #08090a;
+
+  /* forma — canto e elevação */
+  --r-selo: 6px;
+  --r-controle: 8px;
+  --r-cartao: 14px;
+  --sombra-cartao: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 30px -18px rgb(0 0 0 / 0.7);
 }
 
 :root[data-theme="light"] {
@@ -74,6 +80,9 @@
   --vencido-dim: #f6e1dc;
 
   --contraste: #ffffff;
+
+  /* o canto é o mesmo nos dois temas; só a sombra muda de peso */
+  --sombra-cartao: 0 1px 2px rgb(28 25 20 / 0.06), 0 10px 28px -18px rgb(28 25 20 / 0.18);
 }
 
 @theme inline {
@@ -101,6 +110,11 @@
   --color-vencido: var(--vencido);
   --color-vencido-dim: var(--vencido-dim);
   --color-contraste: var(--contraste);
+
+  --radius-selo: var(--r-selo);
+  --radius-controle: var(--r-controle);
+  --radius-cartao: var(--r-cartao);
+  --shadow-cartao: var(--sombra-cartao);
 
   /* Archivo só aparece em caixa alta destravada e em números grandes.
      Plex Sans carrega o texto corrido. Plex Mono é o mostrador: dinheiro,
