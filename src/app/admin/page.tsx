@@ -13,6 +13,7 @@ import {
   turmaPorId,
 } from "@/data/escola";
 import {
+  capitalizar,
   competenciaLonga,
   dataCurta,
   dataLonga,
@@ -178,6 +179,9 @@ export default function PainelDoDia() {
                 const atraso = -diasEntre(HOJE, c.vencimento);
                 return (
                   <li key={c.id}>
+                    {/* A tela de destino se posiciona sozinha (ver o efeito em
+                        tela-financeiro.tsx); sem scroll={false} a rolagem
+                        automática do Next disputa com ela e vence. */}
                     <Link
                       href={`/admin/financeiro?status=vencido#${c.alunoId}`}
                       scroll={false}
@@ -209,8 +213,4 @@ export default function PainelDoDia() {
       </div>
     </>
   );
-}
-
-function capitalizar(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }

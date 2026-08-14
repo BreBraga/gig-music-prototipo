@@ -39,7 +39,10 @@ const diaDeHoje = Number(HOJE.split("-")[2]);
 
 export function TelaFinanceiro() {
   const { valor, definir } = useFiltro();
-  const filtro = valor("status") as Filtro;
+  const statusNaUrl = valor("status");
+  const filtro: Filtro = FILTROS.some((f) => f.id === statusNaUrl)
+    ? (statusNaUrl as Filtro)
+    : "todos";
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [emissao, setEmissao] = useState<"parado" | "emitindo" | "feito">(
     "parado",
@@ -240,10 +243,11 @@ export function TelaFinanceiro() {
                 return (
                   <tr
                     key={c.id}
+                    id={c.alunoId}
                     data-aluno-id={c.alunoId}
                     onMouseEnter={() => setSelecionado(c.alunoId)}
                     onMouseLeave={() => setSelecionado(null)}
-                    className={`scroll-mt-40 border-b border-line-soft transition-colors last:border-b-0 ${
+                    className={`scroll-mt-40 md:scroll-mt-32 border-b border-line-soft transition-colors last:border-b-0 ${
                       ativo ? "bg-surface-2" : ""
                     }`}
                   >

@@ -88,6 +88,11 @@ export function mascaraTelefone(entrada: string) {
   return `${ddd}) ${d.slice(2, corte)}-${d.slice(corte)}`;
 }
 
+/** Deixa a primeira letra maiúscula, sem mexer no resto da frase. */
+export function capitalizar(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 export function primeiroNome(nome: string) {
   return nome.split(" ")[0];
 }

@@ -3,7 +3,7 @@ import { Cabecalho, Cartao, FaixaDeMetricas, Metrica } from "@/components/ui/pri
 import { GradeDeOcupacao, type FaixaDaGrade } from "@/components/ui/graficos";
 import { alunosDaTurma, alunosDoProfessor, PROFESSOR_DEMO } from "@/data/alunos";
 import { HOJE, professorPorId, salaPorId, turmas } from "@/data/escola";
-import { dataLonga, primeiroNome } from "@/lib/formato";
+import { capitalizar, dataLonga, primeiroNome } from "@/lib/formato";
 
 /*
   A semana do professor.
@@ -133,8 +133,4 @@ export function TelaAgendaProfessor() {
       </div>
     </>
   );
-}
-
-function capitalizar(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }

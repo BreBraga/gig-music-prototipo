@@ -10,6 +10,7 @@ import {
 import { contextoDoAluno } from "./contexto";
 import { pagamentosDoAluno } from "@/data/historico";
 import {
+  capitalizar,
   competenciaLonga,
   dataCurta,
   diasEntre,
@@ -155,8 +156,4 @@ export function TelaFinanceiroDoAluno() {
       </div>
     </>
   );
-}
-
-function capitalizar(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }

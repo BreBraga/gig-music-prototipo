@@ -38,12 +38,22 @@ import {
 
 type Situacao = "todos" | "pago" | "aguardando" | "vencido";
 
+const SITUACOES: { valor: Situacao; rotulo: string }[] = [
+  { valor: "todos", rotulo: "Toda situação" },
+  { valor: "pago", rotulo: "Pagos" },
+  { valor: "aguardando", rotulo: "Aguardando" },
+  { valor: "vencido", rotulo: "Vencidos" },
+];
+
 export function TelaAlunos() {
   const [novos, setNovos] = useState<Aluno[]>([]);
   const { valor, definir } = useFiltro();
   const busca = valor("q", "");
   const instrumento = valor("instrumento");
-  const situacao = valor("situacao") as Situacao;
+  const situacaoNaUrl = valor("situacao");
+  const situacao: Situacao = SITUACOES.some((s) => s.valor === situacaoNaUrl)
+    ? (situacaoNaUrl as Situacao)
+    : "todos";
   const [matriculando, setMatriculando] = useState(false);
   const [selecionado, setSelecionado] = useState<string | null>(null);
 
@@ -181,12 +191,7 @@ export function TelaAlunos() {
                 rotulo: "Filtrar por situação financeira",
                 valor: situacao,
                 onMudar: (v) => definir("situacao", v),
-                itens: [
-                  { valor: "todos", rotulo: "Toda situação" },
-                  { valor: "pago", rotulo: "Pagos" },
-                  { valor: "aguardando", rotulo: "Aguardando" },
-                  { valor: "vencido", rotulo: "Vencidos" },
-                ],
+                itens: SITUACOES,
               },
             ]}
           />
@@ -311,7 +316,8 @@ export function TelaAlunos() {
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="etiqueta">
-                          {a.instrumento} · {professor && primeiroNome(professor.nome)}
+                          {a.instrumento} ·{" "}
+                          {professor ? primeiroNome(professor.nome) : "—"}
                         </span>
                         {cobranca && <SeloCobranca status={cobranca.status} />}
                       </div>
@@ -862,12 +868,14 @@ function Linha({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <span
-        aria-hidden
-        className="block size-2 shrink-0 rounded-full"
-        style={{ backgroundColor: cor }}
-      />
-      <dt className="text-ink-3">{rotulo}</dt>
+      <dt className="flex items-center gap-2 text-ink-3">
+        <span
+          aria-hidden
+          className="block size-2 shrink-0 rounded-full"
+          style={{ backgroundColor: cor }}
+        />
+        {rotulo}
+      </dt>
       <dd className="tabular font-[family-name:var(--font-mono)] text-ink">
         {valor}
       </dd>

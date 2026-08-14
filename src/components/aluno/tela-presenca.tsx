@@ -8,12 +8,13 @@ import {
   COR_DA_PRESENCA,
   FaixaDeMetricas,
   Metrica,
+  ROTULO_DA_PRESENCA,
   SeloPresenca,
 } from "@/components/ui/primitivos";
 import { FitaDePresenca, type QuadradoDaFita } from "@/components/ui/graficos";
 import { contextoDoAluno, PROXIMAS_AULAS } from "./contexto";
 import { presencaDoAluno, resumoDePresenca } from "@/data/historico";
-import { dataCurta, dataLonga, primeiroNome } from "@/lib/formato";
+import { capitalizar, dataCurta, dataLonga, primeiroNome } from "@/lib/formato";
 
 /*
   Presença e falta.
@@ -37,7 +38,7 @@ export function TelaPresenca() {
     .map((r) => ({
       chave: `${r.data}-${r.status}`,
       cor: COR_DA_PRESENCA[r.status],
-      titulo: `${dataCurta(r.data)} · ${r.status}`,
+      titulo: `${dataCurta(r.data)} · ${ROTULO_DA_PRESENCA[r.status]}`,
     }));
 
   return (
@@ -145,8 +146,4 @@ export function TelaPresenca() {
       </div>
     </>
   );
-}
-
-function capitalizar(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }

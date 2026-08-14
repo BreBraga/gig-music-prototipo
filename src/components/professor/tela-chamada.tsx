@@ -121,7 +121,9 @@ export function TelaChamada() {
                   <span className="tabular font-[family-name:var(--font-mono)] text-ink">
                     {presentes}
                   </span>
-                  <span className="text-ink-3">presentes</span>
+                  <span className="text-ink-3">
+                    {presentes === 1 ? "presente" : "presentes"}
+                  </span>
                 </span>
                 <span className="flex items-center gap-1.5 text-[0.8125rem]">
                   <span
@@ -132,7 +134,9 @@ export function TelaChamada() {
                   <span className="tabular font-[family-name:var(--font-mono)] text-ink">
                     {faltantes}
                   </span>
-                  <span className="text-ink-3">faltas</span>
+                  <span className="text-ink-3">
+                    {faltantes === 1 ? "falta" : "faltas"}
+                  </span>
                 </span>
               </div>
               <ul className="divide-y divide-line-soft">

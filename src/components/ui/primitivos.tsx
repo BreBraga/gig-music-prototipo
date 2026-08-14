@@ -173,6 +173,11 @@ export const COR_DA_PRESENCA: Record<StatusPresenca, string> = {
   pendente: "var(--aguardando)",
 };
 
+/** O rótulo acentuado de cada estado de presença, para textos e tooltips. */
+export const ROTULO_DA_PRESENCA: Record<StatusPresenca, string> = Object.fromEntries(
+  Object.entries(PRESENCA).map(([status, { rotulo }]) => [status, rotulo]),
+) as Record<StatusPresenca, string>;
+
 /** A cor de cada estado de cobrança, para os gráficos. */
 export const COR_DA_COBRANCA: Record<StatusCobranca, string> = {
   pago: "var(--pago)",

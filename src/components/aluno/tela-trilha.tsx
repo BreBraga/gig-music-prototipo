@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Cabecalho, Cartao, FaixaDeMetricas, Metrica } from "@/components/ui/primitivos";
 import { contextoDoAluno, PROXIMAS_AULAS } from "./contexto";
 import { materiaisDaTrilha, videosDaTrilha } from "@/data/conteudo";
-import { dataLonga, dinheiro, primeiroNome } from "@/lib/formato";
+import { capitalizar, dataLonga, dinheiro, primeiroNome } from "@/lib/formato";
 import { Anel } from "@/components/ui/graficos";
 
 /*
@@ -208,8 +208,4 @@ export function TelaTrilha() {
       </div>
     </>
   );
-}
-
-function capitalizar(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }
