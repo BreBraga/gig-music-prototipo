@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Cabecalho, Cartao, SeloPresenca } from "@/components/ui/primitivos";
+import { Cabecalho, Cartao, COR_DA_PRESENCA, SeloPresenca } from "@/components/ui/primitivos";
 import {
   PROFESSOR_DEMO,
   alunosDaTurma,
@@ -44,6 +44,12 @@ export function TelaChamada() {
   const marcados = alunos.filter(
     (a) => chamada[`${turmaAtiva}:${a.id}`] !== "pendente",
   ).length;
+  const presentes = alunos.filter((a) =>
+    ["presente", "reposicao"].includes(chamada[`${turmaAtiva}:${a.id}`] ?? ""),
+  ).length;
+  const faltantes = alunos.filter(
+    (a) => chamada[`${turmaAtiva}:${a.id}`] === "falta",
+  ).length;
 
   function marcar(alunoId: string, status: StatusPresenca) {
     setChamada((c) => ({ ...c, [`${turmaAtiva}:${alunoId}`]: status }));
@@ -61,8 +67,18 @@ export function TelaChamada() {
           className="self-start"
           titulo="Chamada"
           acessorio={
-            <span className="etiqueta">
-              {marcados} de {alunos.length} marcados
+            <span className="flex items-center gap-2.5">
+              <span className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-3">
+                <span
+                  className="block h-full rounded-full bg-amber transition-[width]"
+                  style={{
+                    width: `${alunos.length ? (marcados / alunos.length) * 100 : 0}%`,
+                  }}
+                />
+              </span>
+              <span className="tabular font-[family-name:var(--font-mono)] text-[0.75rem] text-ink-3">
+                {marcados}/{alunos.length}
+              </span>
             </span>
           }
         >
@@ -75,7 +91,7 @@ export function TelaChamada() {
                   type="button"
                   onClick={() => setTurmaAtiva(t.id)}
                   aria-pressed={ativa}
-                  className={`rounded-sm px-2.5 py-1.5 text-left text-[0.8125rem] transition-colors ${
+                  className={`rounded-controle px-2.5 py-1.5 text-left text-[0.8125rem] transition-colors ${
                     ativa
                       ? "bg-surface-3 text-ink"
                       : "text-ink-3 hover:text-ink-2"
@@ -95,6 +111,30 @@ export function TelaChamada() {
               <p className="etiqueta px-4 pt-3">
                 {sala?.nome} · {turma.inicio} às {turma.fim}
               </p>
+              <div className="flex gap-4 px-4 pt-2 pb-1">
+                <span className="flex items-center gap-1.5 text-[0.8125rem]">
+                  <span
+                    aria-hidden
+                    className="block size-2 rounded-full"
+                    style={{ backgroundColor: COR_DA_PRESENCA.presente }}
+                  />
+                  <span className="tabular font-[family-name:var(--font-mono)] text-ink">
+                    {presentes}
+                  </span>
+                  <span className="text-ink-3">presentes</span>
+                </span>
+                <span className="flex items-center gap-1.5 text-[0.8125rem]">
+                  <span
+                    aria-hidden
+                    className="block size-2 rounded-full"
+                    style={{ backgroundColor: COR_DA_PRESENCA.falta }}
+                  />
+                  <span className="tabular font-[family-name:var(--font-mono)] text-ink">
+                    {faltantes}
+                  </span>
+                  <span className="text-ink-3">faltas</span>
+                </span>
+              </div>
               <ul className="divide-y divide-line-soft">
                 {alunos.map((aluno) => {
                   const status = chamada[`${turmaAtiva}:${aluno.id}`] ?? "pendente";
@@ -126,7 +166,7 @@ export function TelaChamada() {
                         {status !== "pendente" && (
                           <SeloPresenca status={status} />
                         )}
-                        <span className="flex overflow-hidden rounded-sm border border-line">
+                        <span className="flex overflow-hidden rounded-controle border border-line">
                           <BotaoChamada
                             ativo={status === "presente" || status === "reposicao"}
                             cor="var(--pago)"
