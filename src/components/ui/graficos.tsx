@@ -188,12 +188,10 @@ export function LinhaDoTempo({
   blocos,
   inicio,
   fim,
-  agora,
 }: {
   blocos: BlocoDeTempo[];
   inicio: string;
   fim: string;
-  agora?: string;
 }) {
   const marcos = marcosDeHora(inicio, fim);
 
@@ -216,14 +214,6 @@ export function LinhaDoTempo({
             />
           );
         })}
-
-        {agora && (
-          <span
-            aria-hidden
-            className="absolute -top-1 -bottom-1 w-px bg-amber"
-            style={{ left: `${posicaoNaFaixa(agora, inicio, fim)}%` }}
-          />
-        )}
       </div>
 
       <div className="relative mt-1.5 h-3">
@@ -243,13 +233,16 @@ export function LinhaDoTempo({
 
 /* ---------------------------------------------------- grade de ocupação */
 
-export interface BlocoDeGrade {
+interface BlocoDeGrade {
   chave: string;
   de: string;
   ate: string;
   texto: string;
   cor: string;
   conflito?: boolean;
+  /** Marca o bloco como o alvo de um atalho de navegação — um contorno
+      âmbar, não vermelho, porque isto não é um conflito de horário. */
+  destaque?: boolean;
 }
 
 export interface FaixaDaGrade {
@@ -263,12 +256,10 @@ export function GradeDeOcupacao({
   faixas,
   inicio,
   fim,
-  agora,
 }: {
   faixas: FaixaDaGrade[];
   inicio: string;
   fim: string;
-  agora?: string;
 }) {
   const marcos = marcosDeHora(inicio, fim);
 
@@ -289,22 +280,27 @@ export function GradeDeOcupacao({
                   style={{
                     left: `${de}%`,
                     width: `${Math.max(2, ate - de)}%`,
-                    backgroundColor: b.conflito ? "var(--vencido-dim)" : b.cor,
-                    color: b.conflito ? "var(--vencido)" : "var(--contraste)",
-                    border: b.conflito ? "1px solid var(--vencido)" : undefined,
+                    backgroundColor: b.conflito
+                      ? "var(--vencido-dim)"
+                      : b.destaque
+                        ? "var(--amber-suave)"
+                        : b.cor,
+                    color: b.conflito
+                      ? "var(--vencido)"
+                      : b.destaque
+                        ? "var(--amber)"
+                        : "var(--contraste)",
+                    border: b.conflito
+                      ? "1px solid var(--vencido)"
+                      : b.destaque
+                        ? "1px solid var(--amber)"
+                        : undefined,
                   }}
                 >
                   <span className="truncate">{b.texto}</span>
                 </span>
               );
             })}
-            {agora && (
-              <span
-                aria-hidden
-                className="absolute inset-y-0 w-px bg-amber"
-                style={{ left: `${posicaoNaFaixa(agora, inicio, fim)}%` }}
-              />
-            )}
           </div>
         </div>
       ))}

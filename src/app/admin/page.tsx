@@ -113,11 +113,20 @@ export default function PainelDoDia() {
               );
 
               return (
-                <li key={aula.id}>
+                <li
+                  key={aula.id}
+                  className="relative transition-colors hover:bg-surface-2"
+                >
+                  {/* Cobre a linha inteira — o alvo de clique original.
+                      O nome do professor abaixo reabre passagem com
+                      `pointer-events-auto`, que é a única forma de linkar
+                      ele também sem aninhar um <a> dentro doutro. */}
                   <Link
                     href={`/admin/agenda?turma=${turma.id}`}
-                    className="flex gap-4 px-4 py-3.5 transition-colors hover:bg-surface-2"
-                  >
+                    aria-label={`${turma.nome}, ${aula.inicio}, com ${professor.nome} em ${sala.nome}`}
+                    className="absolute inset-0"
+                  />
+                  <div className="pointer-events-none flex gap-4 px-4 py-3.5">
                     <span className="tabular w-14 shrink-0 pt-0.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-amber">
                       {aula.inicio}
                     </span>
@@ -126,8 +135,13 @@ export default function PainelDoDia() {
                         {turma.nome}
                       </p>
                       <p className="mt-0.5 text-[0.8125rem] text-ink-3">
-                        {professor.nome} · {sala.nome} ·{" "}
-                        {alunosDaTurma(turma.id).length} alunos
+                        <Link
+                          href={`/admin/professores#${professor.id}`}
+                          className="pointer-events-auto relative hover:text-amber hover:underline"
+                        >
+                          {professor.nome}
+                        </Link>{" "}
+                        · {sala.nome} · {alunosDaTurma(turma.id).length} alunos
                       </p>
                       {(faltas.length > 0 || reposicoes.length > 0) && (
                         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5">
@@ -152,7 +166,7 @@ export default function PainelDoDia() {
                         </div>
                       )}
                     </div>
-                  </Link>
+                  </div>
                 </li>
               );
             })}

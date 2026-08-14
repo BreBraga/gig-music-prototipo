@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Cabecalho, Cartao, Metrica } from "@/components/ui/primitivos";
+import { Cabecalho, Cartao, COR_DA_COBRANCA, Metrica } from "@/components/ui/primitivos";
 import { Barras, type ItemDeBarra } from "@/components/ui/graficos";
 import { alunosDoProfessor } from "@/data/alunos";
 import { professores, turmas } from "@/data/escola";
@@ -52,6 +52,8 @@ export default function Professores() {
           return (
             <Cartao
               key={professor.id}
+              id={professor.id}
+              className="scroll-mt-40 md:scroll-mt-32"
               titulo={professor.nome}
               acessorio={
                 <span className="etiqueta">
@@ -77,7 +79,7 @@ export default function Professores() {
                   {professor.instrumentos.map((i) => (
                     <span
                       key={i}
-                      className="rounded-sm border border-line bg-surface-2 px-2 py-0.5 text-[0.75rem] text-ink-2"
+                      className="rounded-selo border border-line bg-surface-2 px-2 py-0.5 text-[0.75rem] text-ink-2"
                     >
                       {i}
                     </span>
@@ -107,12 +109,9 @@ export default function Professores() {
                           aria-hidden
                           className="block size-1.5 rounded-full"
                           style={{
-                            backgroundColor:
-                              c?.status === "vencido"
-                                ? "var(--vencido)"
-                                : c?.status === "aguardando"
-                                  ? "var(--aguardando)"
-                                  : "var(--pago)",
+                            backgroundColor: c
+                              ? COR_DA_COBRANCA[c.status]
+                              : COR_DA_COBRANCA.aguardando,
                           }}
                         />
                         {a.nome}

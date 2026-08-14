@@ -158,7 +158,7 @@ export function TelaAulasOnline() {
                         {materiais.map((m) => (
                           <span
                             key={m.id}
-                            className="rounded-sm border border-line bg-surface-2 px-2 py-1 text-[0.75rem] text-ink-2"
+                            className="rounded-selo border border-line bg-surface-2 px-2 py-1 text-[0.75rem] text-ink-2"
                           >
                             {m.titulo}
                             <span className="tabular ml-1.5 font-[family-name:var(--font-mono)] text-ink-3">

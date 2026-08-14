@@ -38,15 +38,22 @@ export function TelaVideos() {
 
   const termo = busca.trim().toLowerCase();
 
+  /* `todos` guarda os vídeos da trilha inteira, sem o filtro de busca — a
+     barra de conclusão descreve a trilha, não a busca. Filtrar `termo`
+     antes de calcular a fração faria a barra pular para descrever só os
+     vídeos que bateram com a pesquisa, e não a trilha como um todo. */
   const visiveis = ordenadas
     .filter((t) => !soMinhas || t.instrumento === aluno.instrumento)
-    .map((t) => ({
-      trilha: t,
-      videos: videos.filter(
-        (v) =>
-          v.trilhaId === t.id && (!termo || v.titulo.toLowerCase().includes(termo)),
-      ),
-    }))
+    .map((t) => {
+      const todos = videos.filter((v) => v.trilhaId === t.id);
+      return {
+        trilha: t,
+        todos,
+        videos: todos.filter(
+          (v) => !termo || v.titulo.toLowerCase().includes(termo),
+        ),
+      };
+    })
     .filter((g) => g.videos.length > 0);
 
   const encontrados = visiveis.reduce((t, g) => t + g.videos.length, 0);
@@ -95,7 +102,7 @@ export function TelaVideos() {
         </Cartao>
       ) : (
         <div className="flex flex-col gap-4">
-          {visiveis.map(({ trilha: t, videos: lista }) => (
+          {visiveis.map(({ trilha: t, todos, videos: lista }) => (
             <Cartao
               key={t.id}
               titulo={t.nome}
@@ -106,8 +113,8 @@ export function TelaVideos() {
                       className="block h-full rounded-full bg-pago"
                       style={{
                         width: `${
-                          (lista.filter((v) => v.assistido).length /
-                            lista.length) *
+                          (todos.filter((v) => v.assistido).length /
+                            todos.length) *
                           100
                         }%`,
                       }}

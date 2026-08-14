@@ -104,11 +104,7 @@
   --color-amber-suave: var(--amber-suave);
 
   --color-pago: var(--pago);
-  --color-pago-dim: var(--pago-dim);
-  --color-aguardando: var(--aguardando);
-  --color-aguardando-dim: var(--aguardando-dim);
   --color-vencido: var(--vencido);
-  --color-vencido-dim: var(--vencido-dim);
   --color-contraste: var(--contraste);
 
   --radius-selo: var(--r-selo);

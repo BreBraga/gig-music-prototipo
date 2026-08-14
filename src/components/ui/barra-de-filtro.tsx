@@ -10,7 +10,7 @@ import { Icone } from "@/components/ui/icones";
   de lá quando a busca de vídeos passou a precisar do mesmo.
 */
 
-export interface OpcaoDeFiltro {
+interface OpcaoDeFiltro {
   chave: string;
   rotulo: string;
   valor: string;

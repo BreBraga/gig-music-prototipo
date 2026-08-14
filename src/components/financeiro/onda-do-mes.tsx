@@ -1,6 +1,7 @@
 "use client";
 
 import type { Cobranca } from "@/lib/tipos";
+import { COR_DA_COBRANCA, ROTULO_DA_COBRANCA } from "@/components/ui/primitivos";
 import { alunoPorId } from "@/data/alunos";
 import { dataCurta, dinheiro } from "@/lib/formato";
 
@@ -15,12 +16,6 @@ import { dataCurta, dinheiro } from "@/lib/formato";
   O motivo da marca vira instrumento de leitura. É a única liberdade visual
   grande da interface; o resto se comporta.
 */
-
-const COR: Record<Cobranca["status"], string> = {
-  pago: "var(--pago)",
-  aguardando: "var(--aguardando)",
-  vencido: "var(--vencido)",
-};
 
 export function OndaDoMes({
   cobrancas,
@@ -87,8 +82,8 @@ export function OndaDoMes({
                 onMouseEnter={() => onSelecionar(c.alunoId)}
                 onFocus={() => onSelecionar(c.alunoId)}
                 onClick={() => onSelecionar(ativo ? null : c.alunoId)}
-                title={`${aluno.nome} — ${dinheiro(c.valor)} — ${c.status} — vence ${dataCurta(c.vencimento)}`}
-                aria-label={`${aluno.nome}, ${dinheiro(c.valor)}, ${c.status}, vence ${dataCurta(c.vencimento)}`}
+                title={`${aluno.nome} — ${dinheiro(c.valor)} — ${ROTULO_DA_COBRANCA[c.status]} — vence ${dataCurta(c.vencimento)}`}
+                aria-label={`${aluno.nome}, ${dinheiro(c.valor)}, ${ROTULO_DA_COBRANCA[c.status]}, vence ${dataCurta(c.vencimento)}`}
                 className="group relative flex-1 self-end transition-opacity"
                 style={{ opacity: apagado ? 0.28 : 1 }}
               >
@@ -96,7 +91,7 @@ export function OndaDoMes({
                   className="block w-full transition-[height]"
                   style={{
                     height: `${alturaDe(c.valor)}px`,
-                    backgroundColor: COR[c.status],
+                    backgroundColor: COR_DA_COBRANCA[c.status],
                   }}
                 />
               </button>

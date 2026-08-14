@@ -76,7 +76,7 @@ function secoesDe(papel: Papel): Secao[] {
         href: "/aluno/financeiro",
         icone: "dinheiro",
         nota: cobranca?.status === "vencido" ? "1" : undefined,
-        cor: "var(--vencido)",
+        cor: cobranca?.status === "vencido" ? "var(--vencido)" : undefined,
       },
       { rotulo: "Presença", href: "/aluno/presenca", icone: "check" },
       { rotulo: "Avisos", href: "/aluno/avisos", icone: "avisos", nota: String(avisos.length) },

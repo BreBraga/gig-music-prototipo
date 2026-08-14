@@ -47,11 +47,16 @@ export function AbasDoAluno({
               >
                 <Icone nome={s.icone} tamanho={19} />
                 <span className="text-[0.625rem] leading-none">{s.rotulo}</span>
-                {s.nota && (
+                {/* O ponto é alerta, não contagem — Vídeos e Avisos sempre
+                    têm `nota` (a quantidade), mas isso não é um alerta.
+                    Só acende quando `cor` vem definida, que hoje só
+                    acontece pra Financeiro vencido. As contagens
+                    continuam visíveis no menu lateral e na faixa. */}
+                {s.cor && (
                   <span
                     aria-hidden
                     className="absolute top-1.5 right-[calc(50%-1.15rem)] block size-1.5 rounded-full"
-                    style={{ backgroundColor: s.cor ?? "var(--amber)" }}
+                    style={{ backgroundColor: s.cor }}
                   />
                 )}
               </Link>

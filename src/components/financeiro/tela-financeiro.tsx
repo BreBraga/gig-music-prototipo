@@ -210,7 +210,7 @@ export function TelaFinanceiro() {
                 type="button"
                 onClick={() => definir("status", f.id)}
                 aria-pressed={filtro === f.id}
-                className={`rounded-sm px-2 py-1 text-[0.75rem] font-medium transition-colors ${
+                className={`rounded-selo px-2 py-1 text-[0.75rem] font-medium transition-colors ${
                   filtro === f.id
                     ? "bg-surface-3 text-ink"
                     : "text-ink-3 hover:text-ink-2"

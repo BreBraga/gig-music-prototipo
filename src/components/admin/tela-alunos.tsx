@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Botao,
   Cabecalho,
@@ -258,7 +259,17 @@ export function TelaAlunos() {
                           {turma ? `${turma.dia} ${turma.inicio}` : "—"}
                         </td>
                         <td className="px-4 py-2.5 text-[0.8125rem] text-ink-2">
-                          {professor ? primeiroNome(professor.nome) : "—"}
+                          {professor ? (
+                            <Link
+                              href={`/admin/professores#${professor.id}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="hover:text-amber hover:underline"
+                            >
+                              {primeiroNome(professor.nome)}
+                            </Link>
+                          ) : (
+                            "—"
+                          )}
                         </td>
                         <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink">
                           {dinheiro(a.mensalidade)}
@@ -298,14 +309,23 @@ export function TelaAlunos() {
                 const cobranca = cobrancaPorAluno.get(a.id);
                 const professor = professorPorId.get(a.professorId);
                 return (
-                  <li key={a.id}>
+                  <li
+                    key={a.id}
+                    className="relative transition-colors hover:bg-surface-2"
+                  >
+                    {/* Mesmo truque do painel: um botão cobre o cartão
+                        inteiro para abrir a ficha, e o nome do professor
+                        reabre passagem por cima dele para virar link — não
+                        dá para aninhar um <a> dentro de um <button>. */}
                     <button
                       type="button"
                       onClick={() =>
                         setSelecionado(selecionado === a.id ? null : a.id)
                       }
-                      className="flex w-full flex-col gap-2 px-4 py-3 text-left transition-colors hover:bg-surface-2"
-                    >
+                      aria-label={`Ver detalhes de ${a.nome}`}
+                      className="absolute inset-0"
+                    />
+                    <div className="pointer-events-none flex flex-col gap-2 px-4 py-3 text-left">
                       <div className="flex items-baseline justify-between gap-3">
                         <span className="truncate text-[0.875rem] text-ink">
                           {a.nome}
@@ -317,11 +337,20 @@ export function TelaAlunos() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="etiqueta">
                           {a.instrumento} ·{" "}
-                          {professor ? primeiroNome(professor.nome) : "—"}
+                          {professor ? (
+                            <Link
+                              href={`/admin/professores#${professor.id}`}
+                              className="pointer-events-auto relative hover:text-amber hover:underline"
+                            >
+                              {primeiroNome(professor.nome)}
+                            </Link>
+                          ) : (
+                            "—"
+                          )}
                         </span>
                         {cobranca && <SeloCobranca status={cobranca.status} />}
                       </div>
-                    </button>
+                    </div>
                   </li>
                 );
               })}
@@ -855,7 +884,7 @@ function Interruptor({
 }
 
 const campo =
-  "rounded-sm border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";
+  "rounded-controle border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";
 
 function Linha({
   cor,

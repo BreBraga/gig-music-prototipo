@@ -6,7 +6,7 @@
   errado. Aqui dá para testar; dentro do JSX, não.
 */
 
-export interface Ponto {
+interface Ponto {
   x: number;
   y: number;
 }

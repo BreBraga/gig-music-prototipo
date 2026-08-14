@@ -20,9 +20,7 @@ export type NomeDeIcone =
   | "materiais"
   | "musica"
   | "painel"
-  | "pasta"
   | "relogio"
-  | "sala"
   | "trilha"
   | "video";
 
@@ -101,19 +99,10 @@ const TRACOS: Record<NomeDeIcone, React.ReactNode> = {
       <rect x="13.5" y="11.5" width="7.5" height="9.5" rx="2" />
     </>
   ),
-  pasta: (
-    <path d="M3 7.5A2.5 2.5 0 015.5 5h3.2l2 2.5h7.8A2.5 2.5 0 0121 10v7.5a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5v-10z" />
-  ),
   relogio: (
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5.4l3.4 2" />
-    </>
-  ),
-  sala: (
-    <>
-      <path d="M3.5 10.5L12 4l8.5 6.5V20a1 1 0 01-1 1h-15a1 1 0 01-1-1v-9.5z" />
-      <path d="M9.5 21v-6h5v6" />
     </>
   ),
   trilha: (

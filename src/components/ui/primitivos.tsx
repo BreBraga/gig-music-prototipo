@@ -39,11 +39,13 @@ export function Cabecalho({
 }
 
 export function Cartao({
+  id,
   titulo,
   acessorio,
   children,
   className = "",
 }: {
+  id?: string;
   titulo?: string;
   acessorio?: React.ReactNode;
   children: React.ReactNode;
@@ -51,6 +53,7 @@ export function Cartao({
 }) {
   return (
     <section
+      id={id}
       className={`overflow-hidden rounded-cartao border border-line-soft bg-surface shadow-cartao ${className}`}
     >
       {titulo && (
@@ -184,6 +187,11 @@ export const COR_DA_COBRANCA: Record<StatusCobranca, string> = {
   aguardando: "var(--aguardando)",
   vencido: "var(--vencido)",
 };
+
+/** O rótulo acentuado de cada estado de cobrança, para textos e tooltips. */
+export const ROTULO_DA_COBRANCA: Record<StatusCobranca, string> = Object.fromEntries(
+  Object.entries(COBRANCA).map(([status, { rotulo }]) => [status, rotulo]),
+) as Record<StatusCobranca, string>;
 
 export function SeloCobranca({ status }: { status: StatusCobranca }) {
   const s = COBRANCA[status];
