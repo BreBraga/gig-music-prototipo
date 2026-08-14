@@ -64,7 +64,7 @@ export function PainelDeReposicoes() {
                       type="button"
                       onClick={() => setAberta(expandida ? null : aluno.id)}
                       aria-expanded={expandida}
-                      className="shrink-0 rounded-sm border border-line bg-surface-2 px-2 py-1 text-[0.75rem] font-medium text-ink-2 transition-colors hover:border-amber hover:text-amber"
+                      className="shrink-0 rounded-controle border border-line bg-surface-2 px-2 py-1 text-[0.75rem] font-medium text-ink-2 transition-colors hover:border-amber hover:text-amber"
                     >
                       {expandida ? "fechar" : "repor"}
                     </button>
@@ -72,7 +72,7 @@ export function PainelDeReposicoes() {
                 </div>
 
                 {expandida && !marcada && (
-                  <div className="mt-3 rounded-sm border border-line-soft bg-surface-2 p-3">
+                  <div className="mt-3 rounded-controle border border-line-soft bg-surface-2 p-3">
                     <p className="etiqueta mb-2.5">
                       Livre na agenda de {primeiroNome(professor.nome)}
                     </p>
@@ -90,7 +90,7 @@ export function PainelDeReposicoes() {
                               }));
                               setAberta(null);
                             }}
-                            className="tabular rounded-sm border border-line bg-surface px-2 py-1 font-[family-name:var(--font-mono)] text-[0.75rem] text-ink-2 transition-colors hover:border-amber hover:text-amber"
+                            className="tabular rounded-controle border border-line bg-surface px-2 py-1 font-[family-name:var(--font-mono)] text-[0.75rem] text-ink-2 transition-colors hover:border-amber hover:text-amber"
                           >
                             {rotulo}
                           </button>

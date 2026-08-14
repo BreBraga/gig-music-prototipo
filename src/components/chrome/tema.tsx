@@ -45,7 +45,7 @@ export function TrocaDeTema() {
       onClick={alternar}
       aria-label="Alternar entre tema claro e escuro"
       title="Alternar tema"
-      className="flex size-7 shrink-0 items-center justify-center rounded-sm border border-line bg-surface text-ink-3 transition-colors hover:border-amber hover:text-amber"
+      className="flex size-7 shrink-0 items-center justify-center rounded-controle border border-line bg-surface text-ink-3 transition-colors hover:border-amber hover:text-amber"
     >
       <Sol className="so-escuro" />
       <Lua className="so-claro" />

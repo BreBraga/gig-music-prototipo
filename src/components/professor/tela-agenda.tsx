@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Cabecalho, Cartao, Numero } from "@/components/ui/primitivos";
+import { Cabecalho, Cartao, FaixaDeMetricas, Metrica } from "@/components/ui/primitivos";
+import { GradeDeOcupacao, type FaixaDaGrade } from "@/components/ui/graficos";
 import { alunosDaTurma, alunosDoProfessor, PROFESSOR_DEMO } from "@/data/alunos";
 import { HOJE, professorPorId, salaPorId, turmas } from "@/data/escola";
-import { dataLonga, primeiroNome } from "@/lib/formato";
+import { capitalizar, dataLonga, primeiroNome } from "@/lib/formato";
 
 /*
   A semana do professor.
@@ -28,32 +29,47 @@ export function TelaAgendaProfessor() {
   const deHoje = minhas.filter((t) => t.dia === DIA_DE_HOJE);
   const alunos = alunosDoProfessor(professor.id);
 
+  /* A semana inteira dele numa grade. O `apoio` que dizia a data saiu;
+     a coluna de hoje fica marcada em âmbar, que é o que ele procura. */
+  const semana: FaixaDaGrade[] = DIAS.map((dia) => ({
+    chave: dia.id,
+    rotulo: dia.nome.slice(0, 3),
+    blocos: minhas
+      .filter((t) => t.dia === dia.id)
+      .map((t) => ({
+        chave: t.id,
+        de: t.inicio,
+        ate: t.fim,
+        texto: t.instrumento,
+        cor: dia.id === DIA_DE_HOJE ? "var(--amber)" : "var(--amber-dim)",
+      })),
+  }));
+
   return (
     <>
       <Cabecalho
         etiqueta="Agenda"
         titulo={`Sua semana, ${primeiroNome(professor.nome)}`}
-        apoio={capitalizar(dataLonga(HOJE))}
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-4">
-        <div className="bg-surface px-4 py-4">
-          <Numero
-            valor={String(deHoje.length)}
-            rotulo="aulas hoje"
-            cor="var(--amber)"
-            destaque
-          />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={String(minhas.length)} rotulo="aulas na semana" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={`${minhas.length}h`} rotulo="em sala" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={String(alunos.length)} rotulo="alunos" />
-        </div>
+      <FaixaDeMetricas>
+        <Metrica valor={String(deHoje.length)} rotulo="aulas hoje" icone="calendario" cor="var(--amber)" destaque />
+        <Metrica valor={String(minhas.length)} rotulo="aulas na semana" icone="agenda" />
+        <Metrica valor={`${minhas.length}h`} rotulo="em sala" icone="relogio" />
+        <Metrica valor={String(alunos.length)} rotulo="alunos" icone="alunos" />
+      </FaixaDeMetricas>
+
+      <div className="mb-6">
+        <Cartao
+          titulo="Sua semana"
+          acessorio={
+            <span className="etiqueta">{capitalizar(dataLonga(HOJE))}</span>
+          }
+        >
+          <div className="px-4 py-4">
+            <GradeDeOcupacao faixas={semana} inicio="10:00" fim="20:00" />
+          </div>
+        </Cartao>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -117,8 +133,4 @@ export function TelaAgendaProfessor() {
       </div>
     </>
   );
-}
-
-function capitalizar(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }

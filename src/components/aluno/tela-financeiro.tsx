@@ -10,6 +10,7 @@ import {
 import { contextoDoAluno } from "./contexto";
 import { pagamentosDoAluno } from "@/data/historico";
 import {
+  capitalizar,
   competenciaLonga,
   dataCurta,
   diasEntre,
@@ -44,7 +45,6 @@ export function TelaFinanceiroDoAluno() {
       <Cabecalho
         etiqueta="Financeiro"
         titulo="Suas mensalidades"
-        apoio="O pagamento é confirmado pelo banco na hora. Não precisa mandar comprovante para a escola."
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
@@ -66,8 +66,7 @@ export function TelaFinanceiroDoAluno() {
                   Pagamento confirmado
                 </p>
                 <p className="text-[0.875rem] text-ink-2">
-                  {dinheiro(cobranca.valor)} por {metodo}. O banco avisou a
-                  escola na hora — a baixa já está feita.
+                  {dinheiro(cobranca.valor)} por {metodo} · baixa automática
                 </p>
               </div>
             ) : (
@@ -118,25 +117,38 @@ export function TelaFinanceiroDoAluno() {
             </span>
           }
         >
-          <ul className="divide-y divide-line-soft">
-            {historico.map((p) => (
-              <li
-                key={p.competencia}
-                className="flex flex-wrap items-baseline justify-between gap-3 px-4 py-2.5"
-              >
-                <div className="min-w-0">
-                  <p className="text-[0.875rem] text-ink">
-                    {capitalizar(competenciaLonga(p.competencia))}
-                  </p>
-                  <p className="etiqueta mt-0.5">
-                    {p.pagoEm
-                      ? `pago em ${dataCurta(p.pagoEm)} · ${p.metodo}`
-                      : "em aberto"}
-                  </p>
-                </div>
-                <span className="tabular shrink-0 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink-2">
-                  {dinheiro(p.valor)}
+          <ul className="flex flex-col px-4 py-3">
+            {historico.map((p, i) => (
+              <li key={p.competencia} className="flex gap-3">
+                <span className="flex flex-col items-center">
+                  <span
+                    aria-hidden
+                    className="mt-1.5 block size-2.5 shrink-0 rounded-full"
+                    style={{
+                      backgroundColor: p.pagoEm
+                        ? "var(--pago)"
+                        : "var(--aguardando)",
+                    }}
+                  />
+                  {i < historico.length - 1 && (
+                    <span aria-hidden className="w-px flex-1 bg-line" />
+                  )}
                 </span>
+                <div className="flex flex-1 flex-wrap items-baseline justify-between gap-3 pb-4">
+                  <div className="min-w-0">
+                    <p className="text-[0.875rem] text-ink">
+                      {capitalizar(competenciaLonga(p.competencia))}
+                    </p>
+                    <p className="etiqueta mt-0.5">
+                      {p.pagoEm
+                        ? `pago em ${dataCurta(p.pagoEm)} · ${p.metodo}`
+                        : "em aberto"}
+                    </p>
+                  </div>
+                  <span className="tabular shrink-0 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink-2">
+                    {dinheiro(p.valor)}
+                  </span>
+                </div>
               </li>
             ))}
           </ul>
@@ -144,8 +156,4 @@ export function TelaFinanceiroDoAluno() {
       </div>
     </>
   );
-}
-
-function capitalizar(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }

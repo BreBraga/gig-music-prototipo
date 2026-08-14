@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Botao, Cabecalho, Cartao } from "@/components/ui/primitivos";
+import { GradeDeOcupacao, type FaixaDaGrade } from "@/components/ui/graficos";
 import { alunosDaTurma } from "@/data/alunos";
 import {
   professorPorId,
@@ -11,6 +12,7 @@ import {
   turmas as turmasBase,
 } from "@/data/escola";
 import type { DiaSemana, Turma } from "@/lib/tipos";
+import { useFiltro } from "@/lib/use-filtro";
 import { primeiroNome } from "@/lib/formato";
 
 /*
@@ -59,12 +61,64 @@ export function TelaAgenda() {
 
   const turmas = useMemo(() => [...turmasBase, ...novas], [novas]);
 
+  const { valor, definir } = useFiltro();
+
+  /* Terceiro filtro de enum da tela — os outros dois (situação, status)
+     já validam contra a lista antes de confiar no valor. `?dia=` digitado
+     à mão (vazio, ou "banana") sem essa guarda cai direto na grade e
+     desenha três faixas vazias: um gráfico que parece quebrado, em vez de
+     um filtro que parece neutro. */
+  const diaNaUrl = valor("dia", "qua");
+  const diaValidado: DiaSemana = DIAS.some((d) => d.id === diaNaUrl)
+    ? (diaNaUrl as DiaSemana)
+    : "qua";
+
+  /* O painel manda para cá com "?turma=<id>" a partir de "Aulas de hoje".
+     Ninguém mais lia esse parâmetro — a agenda só enxergava "?dia=", e o
+     clique caía numa agenda sem filtro nenhum. Quando a turma existe, o
+     dia dela é mais específico que "?dia=" e vence. */
+  const turmaIdNaUrl = valor("turma", "");
+  const turmaDestacada = turmaIdNaUrl
+    ? turmas.find((t) => t.id === turmaIdNaUrl)
+    : undefined;
+
+  const diaVisivel: DiaSemana = turmaDestacada?.dia ?? diaValidado;
+
+  /* Trocar de dia pela própria faixa é uma intenção mais recente do que o
+     "?turma=" que trouxe a pessoa até aqui — sem soltar esse parâmetro, o
+     dia da turma venceria de novo no próximo clique e a faixa pareceria
+     travada numa aba só. */
+  function selecionarDia(d: DiaSemana) {
+    if (turmaIdNaUrl) definir("turma", "", "");
+    definir("dia", d, "qua");
+  }
+
+  /* A promessa de "não deixa marcar duas aulas na mesma sala" fica mais
+     clara vendo as três salas lado a lado do que lendo a frase. */
+  const ocupacao: FaixaDaGrade[] = useMemo(
+    () =>
+      salas.map((sala) => ({
+        chave: sala.id,
+        rotulo: sala.nome,
+        blocos: turmas
+          .filter((t) => t.salaId === sala.id && t.dia === diaVisivel)
+          .map((t) => ({
+            chave: t.id,
+            de: t.inicio,
+            ate: t.fim,
+            texto: t.instrumento,
+            cor: COR_DO_PROFESSOR[t.professorId] ?? "var(--ink-3)",
+            destaque: t.id === turmaDestacada?.id,
+          })),
+      })),
+    [turmas, diaVisivel, turmaDestacada],
+  );
+
   return (
     <>
       <Cabecalho
         etiqueta="Agenda"
         titulo="A semana inteira da escola"
-        apoio="Três salas, três professores. O sistema não deixa marcar duas aulas na mesma sala e no mesmo horário."
         acao={
           <Botao
             variante="principal"
@@ -86,6 +140,35 @@ export function TelaAgenda() {
           />
         </div>
       )}
+
+      <div className="mb-6">
+        <Cartao
+          titulo="Ocupação das salas"
+          acessorio={
+            <div className="flex flex-wrap gap-1">
+              {DIAS.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => selecionarDia(d.id)}
+                  aria-pressed={diaVisivel === d.id}
+                  className={`rounded-selo px-2 py-1 text-[0.75rem] font-medium transition-colors ${
+                    diaVisivel === d.id
+                      ? "bg-surface-3 text-ink"
+                      : "text-ink-3 hover:text-ink-2"
+                  }`}
+                >
+                  {d.curto}
+                </button>
+              ))}
+            </div>
+          }
+        >
+          <div className="px-4 py-4">
+            <GradeDeOcupacao faixas={ocupacao} inicio="10:00" fim="20:00" />
+          </div>
+        </Cartao>
+      </div>
 
       <Cartao
         titulo="Grade da semana"
@@ -147,7 +230,7 @@ export function TelaAgenda() {
                             return (
                               <div
                                 key={t.id}
-                                className="rounded-sm bg-surface-2 px-2 py-1.5"
+                                className="rounded-controle bg-surface-2 px-2 py-1.5"
                                 style={{
                                   borderLeft: `2px solid ${COR_DO_PROFESSOR[t.professorId] ?? "var(--ink-3)"}`,
                                 }}
@@ -357,7 +440,7 @@ function FormularioDeAgendamento({
 }
 
 const estiloCampo =
-  "rounded-sm border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink";
+  "rounded-controle border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink";
 
 function Campo({
   rotulo,

@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Botao, Cabecalho, Cartao, Numero } from "@/components/ui/primitivos";
+import { Botao, Cabecalho, Cartao, FaixaDeMetricas, Metrica } from "@/components/ui/primitivos";
+import { Barras, type ItemDeBarra } from "@/components/ui/graficos";
 import {
   materiaisDaTrilha,
   trilhas,
@@ -30,12 +31,26 @@ export function TelaAulasOnline() {
   const totalMinutos = videos.reduce((t, v) => t + v.duracao, 0);
   const horas = Math.floor(totalMinutos / 60);
 
+  /* Quanto de conteúdo cada trilha já tem, contra a mais recheada.
+     Mostra de relance qual instrumento está descoberto — que é a
+     pergunta real de quem administra a biblioteca. */
+  const porTrilha: ItemDeBarra[] = (() => {
+    const minutosDe = (id: string) =>
+      videos.filter((v) => v.trilhaId === id).reduce((t, v) => t + v.duracao, 0);
+    const maior = Math.max(1, ...trilhas.map((t) => minutosDe(t.id)));
+    return trilhas.map((t) => ({
+      rotulo: t.nome.split(" · ")[1] ?? t.nome,
+      fracao: minutosDe(t.id) / maior,
+      cor: "var(--amber)",
+      valor: `${minutosDe(t.id)} min`,
+    }));
+  })();
+
   return (
     <>
       <Cabecalho
         etiqueta="Aulas online"
         titulo="Biblioteca de vídeos e materiais"
-        apoio="As gravadas, organizadas em trilhas. Cada aluno vê a trilha do seu instrumento e nível."
         acao={
           <Botao variante="principal" onClick={() => setPublicando((p) => !p)}>
             {publicando ? "Fechar" : "Publicar vídeo"}
@@ -43,24 +58,12 @@ export function TelaAulasOnline() {
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-4">
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={String(videos.length)} rotulo="vídeos publicados" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={String(trilhas.length)} rotulo="trilhas" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={`${horas}h${totalMinutos % 60}`} rotulo="de conteúdo" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero
-            valor={String(alunos.length)}
-            rotulo="alunos com acesso"
-            cor="var(--amber)"
-          />
-        </div>
-      </div>
+      <FaixaDeMetricas>
+        <Metrica valor={String(videos.length)} rotulo="vídeos publicados" icone="video" />
+        <Metrica valor={String(trilhas.length)} rotulo="trilhas" icone="trilha" />
+        <Metrica valor={`${horas}h${totalMinutos % 60}`} rotulo="de conteúdo" icone="relogio" />
+        <Metrica valor={String(alunos.length)} rotulo="alunos com acesso" icone="alunos" cor="var(--amber)" />
+      </FaixaDeMetricas>
 
       {publicando && (
         <div className="mb-6">
@@ -74,6 +77,14 @@ export function TelaAulasOnline() {
           />
         </div>
       )}
+
+      <div className="mb-6">
+        <Cartao titulo="Conteúdo por trilha">
+          <div className="px-4 py-4">
+            <Barras itens={porTrilha} />
+          </div>
+        </Cartao>
+      </div>
 
       <div className="mb-6">
         <AvisoDoYouTube />
@@ -147,7 +158,7 @@ export function TelaAulasOnline() {
                         {materiais.map((m) => (
                           <span
                             key={m.id}
-                            className="rounded-sm border border-line bg-surface-2 px-2 py-1 text-[0.75rem] text-ink-2"
+                            className="rounded-selo border border-line bg-surface-2 px-2 py-1 text-[0.75rem] text-ink-2"
                           >
                             {m.titulo}
                             <span className="tabular ml-1.5 font-[family-name:var(--font-mono)] text-ink-3">
@@ -171,7 +182,7 @@ export function TelaAulasOnline() {
 function AvisoDoYouTube() {
   return (
     <div
-      className="rounded-sm border border-line bg-surface px-4 py-3"
+      className="rounded-cartao border border-line-soft bg-surface px-4 py-3 shadow-cartao"
       style={{ borderLeft: "3px solid var(--ink-3)" }}
     >
       <p className="etiqueta mb-1.5">Como os vídeos são hospedados</p>
@@ -285,4 +296,4 @@ function FormularioDePublicacao({
 }
 
 const estiloCampo =
-  "rounded-sm border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";
+  "rounded-controle border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";

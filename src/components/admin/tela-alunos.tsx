@@ -1,12 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Botao,
   Cabecalho,
   Cartao,
+  COR_DA_COBRANCA,
   SeloCobranca,
 } from "@/components/ui/primitivos";
+import { Anel, Barras, type FatiaDoAnel, type ItemDeBarra } from "@/components/ui/graficos";
+import { BarraDeFiltro } from "@/components/ui/barra-de-filtro";
 import { alunos as alunosBase, valorDoDesconto } from "@/data/alunos";
 import { cobrancaPorAluno } from "@/data/financeiro";
 import {
@@ -16,6 +20,7 @@ import {
   turmas,
 } from "@/data/escola";
 import type { Aluno, Desconto, MotivoDesconto, Nivel } from "@/lib/tipos";
+import { useFiltro } from "@/lib/use-filtro";
 import {
   dataCurta,
   dinheiro,
@@ -34,11 +39,22 @@ import {
 
 type Situacao = "todos" | "pago" | "aguardando" | "vencido";
 
+const SITUACOES: { valor: Situacao; rotulo: string }[] = [
+  { valor: "todos", rotulo: "Toda situação" },
+  { valor: "pago", rotulo: "Pagos" },
+  { valor: "aguardando", rotulo: "Aguardando" },
+  { valor: "vencido", rotulo: "Vencidos" },
+];
+
 export function TelaAlunos() {
   const [novos, setNovos] = useState<Aluno[]>([]);
-  const [busca, setBusca] = useState("");
-  const [instrumento, setInstrumento] = useState("todos");
-  const [situacao, setSituacao] = useState<Situacao>("todos");
+  const { valor, definir } = useFiltro();
+  const busca = valor("q", "");
+  const instrumento = valor("instrumento");
+  const situacaoNaUrl = valor("situacao");
+  const situacao: Situacao = SITUACOES.some((s) => s.valor === situacaoNaUrl)
+    ? (situacaoNaUrl as Situacao)
+    : "todos";
   const [matriculando, setMatriculando] = useState(false);
   const [selecionado, setSelecionado] = useState<string | null>(null);
 
@@ -62,6 +78,38 @@ export function TelaAlunos() {
     });
   }, [todos, busca, instrumento, situacao]);
 
+  /* A frase dizia "situação financeira de cada um — sem planilha
+     paralela". O anel diz a mesma coisa sobre a base inteira, e a barra
+     mostra a distribuição por instrumento que a planilha nunca deu. */
+  const situacaoDaBase = useMemo(() => {
+    const conta = { pago: 0, aguardando: 0, vencido: 0 };
+    for (const a of todos) {
+      const status = cobrancaPorAluno.get(a.id)?.status ?? "aguardando";
+      conta[status] += 1;
+    }
+    return conta;
+  }, [todos]);
+
+  const fatias: FatiaDoAnel[] = [
+    { chave: "pago", fracao: situacaoDaBase.pago / todos.length, cor: COR_DA_COBRANCA.pago },
+    { chave: "aguardando", fracao: situacaoDaBase.aguardando / todos.length, cor: COR_DA_COBRANCA.aguardando },
+    { chave: "vencido", fracao: situacaoDaBase.vencido / todos.length, cor: COR_DA_COBRANCA.vencido },
+  ];
+
+  const porInstrumento = useMemo(() => {
+    const conta = new Map<string, number>();
+    for (const a of todos) conta.set(a.instrumento, (conta.get(a.instrumento) ?? 0) + 1);
+    const maior = Math.max(1, ...conta.values());
+    return [...conta.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([nome, quantos]): ItemDeBarra => ({
+        rotulo: nome,
+        fracao: quantos / maior,
+        cor: "var(--amber)",
+        valor: String(quantos),
+      }));
+  }, [todos]);
+
   const aberto = selecionado ? todos.find((a) => a.id === selecionado) : null;
 
   return (
@@ -69,7 +117,6 @@ export function TelaAlunos() {
       <Cabecalho
         etiqueta="Alunos"
         titulo={`${todos.length} alunos matriculados`}
-        apoio="Cadastro, turma, professor e situação financeira de cada um — sem planilha paralela."
         acao={
           <Botao
             variante="principal"
@@ -94,43 +141,67 @@ export function TelaAlunos() {
         </div>
       )}
 
+      <div className="mb-6 grid gap-4 lg:grid-cols-[auto_1fr]">
+        {/* O cartão estica para acompanhar o vizinho, que é mais alto.
+            `flex-1` no miolo faz o conteúdo ocupar essa altura e ficar
+            centrado, em vez de encostar no topo e deixar um vazio. */}
+        <Cartao titulo="Situação da base" className="flex flex-col">
+          <div className="flex flex-1 items-center justify-center gap-5 px-4 py-5">
+            <Anel
+              fatias={fatias}
+              centro={String(situacaoDaBase.vencido)}
+              rodape="vencidos"
+              cor="var(--vencido)"
+              tamanho={104}
+            />
+            {/* Grade de duas colunas: os números caem todos na mesma
+                vertical, em vez de correrem atrás de rótulos de larguras
+                diferentes. */}
+            <dl className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 text-[0.8125rem]">
+              <Linha cor={COR_DA_COBRANCA.pago} rotulo="pagos" valor={situacaoDaBase.pago} />
+              <Linha cor={COR_DA_COBRANCA.aguardando} rotulo="aguardando" valor={situacaoDaBase.aguardando} />
+              <Linha cor={COR_DA_COBRANCA.vencido} rotulo="vencidos" valor={situacaoDaBase.vencido} />
+            </dl>
+          </div>
+        </Cartao>
+
+        <Cartao titulo="Alunos por instrumento">
+          <div className="px-4 py-4">
+            <Barras itens={porInstrumento} />
+          </div>
+        </Cartao>
+      </div>
+
       <Cartao
         titulo={`${lista.length} na lista`}
         acessorio={
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="search"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              placeholder="Buscar por nome"
-              aria-label="Buscar aluno por nome"
-              className="w-40 rounded-sm border border-line bg-surface-2 px-2 py-1 text-[0.8125rem] text-ink placeholder:text-ink-3"
-            />
-            <select
-              value={instrumento}
-              onChange={(e) => setInstrumento(e.target.value)}
-              aria-label="Filtrar por instrumento"
-              className="rounded-sm border border-line bg-surface-2 px-2 py-1 text-[0.8125rem] text-ink-2"
-            >
-              <option value="todos">Todo instrumento</option>
-              {instrumentos.map((i) => (
-                <option key={i} value={i}>
-                  {i}
-                </option>
-              ))}
-            </select>
-            <select
-              value={situacao}
-              onChange={(e) => setSituacao(e.target.value as Situacao)}
-              aria-label="Filtrar por situação financeira"
-              className="rounded-sm border border-line bg-surface-2 px-2 py-1 text-[0.8125rem] text-ink-2"
-            >
-              <option value="todos">Toda situação</option>
-              <option value="pago">Pagos</option>
-              <option value="aguardando">Aguardando</option>
-              <option value="vencido">Vencidos</option>
-            </select>
-          </div>
+          <BarraDeFiltro
+            busca={{
+              valor: busca,
+              onMudar: (v) => definir("q", v, ""),
+              rotulo: "Buscar aluno por nome",
+              dica: "Buscar por nome",
+            }}
+            opcoes={[
+              {
+                chave: "instrumento",
+                rotulo: "Filtrar por instrumento",
+                valor: instrumento,
+                onMudar: (v) => definir("instrumento", v),
+                itens: [
+                  { valor: "todos", rotulo: "Todo instrumento" },
+                  ...instrumentos.map((i) => ({ valor: i, rotulo: i })),
+                ],
+              },
+              {
+                chave: "situacao",
+                rotulo: "Filtrar por situação financeira",
+                valor: situacao,
+                onMudar: (v) => definir("situacao", v),
+                itens: SITUACOES,
+              },
+            ]}
+          />
         }
       >
         {lista.length === 0 ? (
@@ -138,95 +209,159 @@ export function TelaAlunos() {
             Nenhum aluno com esses filtros.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[52rem] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-line">
-                  {[
-                    "Aluno",
-                    "Instrumento",
-                    "Turma",
-                    "Professor",
-                    "Mensalidade",
-                    "Situação",
-                    "Desde",
-                  ].map((h) => (
-                    <th key={h} className="etiqueta px-4 py-2.5 font-semibold">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {lista.map((a) => {
-                  const turma = turmaPorId.get(a.turmaId);
-                  const professor = professorPorId.get(a.professorId);
-                  const cobranca = cobrancaPorAluno.get(a.id);
-                  const ativo = selecionado === a.id;
+          <>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[52rem] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-line">
+                    {[
+                      "Aluno",
+                      "Instrumento",
+                      "Turma",
+                      "Professor",
+                      "Mensalidade",
+                      "Situação",
+                      "Desde",
+                    ].map((h) => (
+                      <th key={h} className="etiqueta px-4 py-2.5 font-semibold">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {lista.map((a) => {
+                    const turma = turmaPorId.get(a.turmaId);
+                    const professor = professorPorId.get(a.professorId);
+                    const cobranca = cobrancaPorAluno.get(a.id);
+                    const ativo = selecionado === a.id;
 
-                  return (
-                    <tr
-                      key={a.id}
-                      onClick={() => setSelecionado(ativo ? null : a.id)}
-                      className={`cursor-pointer border-b border-line-soft transition-colors last:border-b-0 hover:bg-surface-2 ${
-                        ativo ? "bg-surface-2" : ""
-                      }`}
-                    >
-                      <td className="px-4 py-2.5">
-                        <span className="flex items-center gap-2.5">
-                          <span
-                            aria-hidden
-                            className="tabular flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-3 font-[family-name:var(--font-display)] text-[0.625rem] font-semibold text-ink-3"
-                          >
-                            {iniciais(a.nome)}
+                    return (
+                      <tr
+                        key={a.id}
+                        onClick={() => setSelecionado(ativo ? null : a.id)}
+                        className={`cursor-pointer border-b border-line-soft transition-colors last:border-b-0 hover:bg-surface-2 ${
+                          ativo ? "bg-surface-2" : ""
+                        }`}
+                      >
+                        <td className="px-4 py-2.5">
+                          <span className="flex items-center gap-2.5">
+                            <span
+                              aria-hidden
+                              className="tabular flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-3 font-[family-name:var(--font-display)] text-[0.625rem] font-semibold text-ink-3"
+                            >
+                              {iniciais(a.nome)}
+                            </span>
+                            <span className="text-[0.875rem] text-ink">
+                              {a.nome}
+                            </span>
                           </span>
-                          <span className="text-[0.875rem] text-ink">
-                            {a.nome}
-                          </span>
+                        </td>
+                        <td className="px-4 py-2.5 text-[0.8125rem] text-ink-2">
+                          {a.instrumento}
+                          <span className="text-ink-3"> · {a.nivel}</span>
+                        </td>
+                        <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink-3">
+                          {turma ? `${turma.dia} ${turma.inicio}` : "—"}
+                        </td>
+                        <td className="px-4 py-2.5 text-[0.8125rem] text-ink-2">
+                          {professor ? (
+                            <Link
+                              href={`/admin/professores#${professor.id}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="hover:text-amber hover:underline"
+                            >
+                              {primeiroNome(professor.nome)}
+                            </Link>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink">
+                          {dinheiro(a.mensalidade)}
+                          {a.desconto && (
+                            <span
+                              className="ml-1.5 text-[0.6875rem] text-amber"
+                              title={`${a.desconto.motivo} — de ${dinheiro(a.mensalidadeCheia)}`}
+                            >
+                              −
+                              {a.desconto.tipo === "percentual"
+                                ? `${a.desconto.valor}%`
+                                : dinheiro(a.desconto.valor)}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-2.5">
+                          {cobranca ? (
+                            <SeloCobranca status={cobranca.status} />
+                          ) : (
+                            <span className="etiqueta text-amber">
+                              cobrança emitida
+                            </span>
+                          )}
+                        </td>
+                        <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink-3">
+                          {dataCurta(a.desde)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <ul className="divide-y divide-line-soft md:hidden">
+              {lista.map((a) => {
+                const cobranca = cobrancaPorAluno.get(a.id);
+                const professor = professorPorId.get(a.professorId);
+                return (
+                  <li
+                    key={a.id}
+                    className="relative transition-colors hover:bg-surface-2"
+                  >
+                    {/* Mesmo truque do painel: um botão cobre o cartão
+                        inteiro para abrir a ficha, e o nome do professor
+                        reabre passagem por cima dele para virar link — não
+                        dá para aninhar um <a> dentro de um <button>. */}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelecionado(selecionado === a.id ? null : a.id)
+                      }
+                      aria-label={`Ver detalhes de ${a.nome}`}
+                      className="absolute inset-0"
+                    />
+                    <div className="pointer-events-none flex flex-col gap-2 px-4 py-3 text-left">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="truncate text-[0.875rem] text-ink">
+                          {a.nome}
                         </span>
-                      </td>
-                      <td className="px-4 py-2.5 text-[0.8125rem] text-ink-2">
-                        {a.instrumento}
-                        <span className="text-ink-3"> · {a.nivel}</span>
-                      </td>
-                      <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink-3">
-                        {turma ? `${turma.dia} ${turma.inicio}` : "—"}
-                      </td>
-                      <td className="px-4 py-2.5 text-[0.8125rem] text-ink-2">
-                        {professor ? primeiroNome(professor.nome) : "—"}
-                      </td>
-                      <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink">
-                        {dinheiro(a.mensalidade)}
-                        {a.desconto && (
-                          <span
-                            className="ml-1.5 text-[0.6875rem] text-amber"
-                            title={`${a.desconto.motivo} — de ${dinheiro(a.mensalidadeCheia)}`}
-                          >
-                            −
-                            {a.desconto.tipo === "percentual"
-                              ? `${a.desconto.valor}%`
-                              : dinheiro(a.desconto.valor)}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        {cobranca ? (
-                          <SeloCobranca status={cobranca.status} />
-                        ) : (
-                          <span className="etiqueta text-amber">
-                            cobrança emitida
-                          </span>
-                        )}
-                      </td>
-                      <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink-3">
-                        {dataCurta(a.desde)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        <span className="tabular shrink-0 font-[family-name:var(--font-mono)] text-[0.875rem] text-ink">
+                          {dinheiro(a.mensalidade)}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="etiqueta">
+                          {a.instrumento} ·{" "}
+                          {professor ? (
+                            <Link
+                              href={`/admin/professores#${professor.id}`}
+                              className="pointer-events-auto relative hover:text-amber hover:underline"
+                            >
+                              {primeiroNome(professor.nome)}
+                            </Link>
+                          ) : (
+                            "—"
+                          )}
+                        </span>
+                        {cobranca && <SeloCobranca status={cobranca.status} />}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
       </Cartao>
 
@@ -755,4 +890,34 @@ function Interruptor({
 }
 
 const campo =
-  "rounded-sm border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";
+  "rounded-controle border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";
+
+function Linha({
+  cor,
+  rotulo,
+  valor,
+}: {
+  cor: string;
+  rotulo: string;
+  valor: number;
+}) {
+  /* `dt` e `dd` soltos, sem `div` em volta: assim caem direto como
+     células da grade do `dl` e alinham entre si. Um `div` dentro de
+     `dl` também só pode conter `dt`/`dd`, e o ponto colorido não é
+     nenhum dos dois. */
+  return (
+    <>
+      <dt className="flex items-center gap-2 text-ink-3">
+        <span
+          aria-hidden
+          className="block size-2 shrink-0 rounded-full"
+          style={{ backgroundColor: cor }}
+        />
+        {rotulo}
+      </dt>
+      <dd className="tabular text-right font-[family-name:var(--font-mono)] text-ink">
+        {valor}
+      </dd>
+    </>
+  );
+}

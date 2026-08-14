@@ -9,6 +9,8 @@ import { ALUNO_DEMO, alunos } from "@/data/alunos";
 import { professores, turmas } from "@/data/escola";
 import { cobrancaPorAluno, resumoFinanceiro } from "@/data/financeiro";
 import { avisos, videos } from "@/data/conteudo";
+import { Icone, type NomeDeIcone } from "@/components/ui/icones";
+import { AbasDoAluno } from "./abas-do-aluno";
 
 /*
   A moldura do app.
@@ -23,6 +25,7 @@ type Papel = "admin" | "aluno" | "professor";
 type Secao = {
   rotulo: string;
   href: string;
+  icone: NomeDeIcone;
   nota?: string;
   cor?: string;
 };
@@ -66,48 +69,47 @@ function secoesDe(papel: Papel): Secao[] {
   if (papel === "aluno") {
     const cobranca = cobrancaPorAluno.get(ALUNO_DEMO);
     return [
-      { rotulo: "Trilha", href: "/aluno/trilha" },
-      { rotulo: "Vídeos", href: "/aluno/videos", nota: String(videos.length) },
+      { rotulo: "Trilha", href: "/aluno/trilha", icone: "trilha" },
+      { rotulo: "Vídeos", href: "/aluno/videos", icone: "video", nota: String(videos.length) },
       {
         rotulo: "Financeiro",
         href: "/aluno/financeiro",
+        icone: "dinheiro",
         nota: cobranca?.status === "vencido" ? "1" : undefined,
-        cor: "var(--vencido)",
+        cor: cobranca?.status === "vencido" ? "var(--vencido)" : undefined,
       },
-      { rotulo: "Presença", href: "/aluno/presenca" },
-      {
-        rotulo: "Avisos",
-        href: "/aluno/avisos",
-        nota: String(avisos.length),
-      },
+      { rotulo: "Presença", href: "/aluno/presenca", icone: "check" },
+      { rotulo: "Avisos", href: "/aluno/avisos", icone: "avisos", nota: String(avisos.length) },
     ];
   }
 
   if (papel === "professor") {
     return [
-      { rotulo: "Agenda", href: "/professor/agenda" },
-      { rotulo: "Chamada", href: "/professor/chamada" },
-      { rotulo: "Avaliações", href: "/professor/avaliacoes" },
-      { rotulo: "Materiais", href: "/professor/materiais" },
+      { rotulo: "Agenda", href: "/professor/agenda", icone: "agenda" },
+      { rotulo: "Chamada", href: "/professor/chamada", icone: "chamada" },
+      { rotulo: "Avaliações", href: "/professor/avaliacoes", icone: "estrela" },
+      { rotulo: "Materiais", href: "/professor/materiais", icone: "materiais" },
     ];
   }
 
   const resumo = resumoFinanceiro();
 
   return [
-    { rotulo: "Dashboard", href: "/admin" },
-    { rotulo: "Alunos", href: "/admin/alunos", nota: String(alunos.length) },
+    { rotulo: "Dashboard", href: "/admin", icone: "painel" },
+    { rotulo: "Alunos", href: "/admin/alunos", icone: "alunos", nota: String(alunos.length) },
     {
       rotulo: "Financeiro",
       href: "/admin/financeiro",
+      icone: "dinheiro",
       nota: String(resumo.qtdVencido),
       cor: resumo.qtdVencido > 0 ? "var(--vencido)" : undefined,
     },
-    { rotulo: "Agenda", href: "/admin/agenda", nota: String(turmas.length) },
-    { rotulo: "Aulas online", href: "/admin/aulas-online" },
+    { rotulo: "Agenda", href: "/admin/agenda", icone: "agenda", nota: String(turmas.length) },
+    { rotulo: "Aulas online", href: "/admin/aulas-online", icone: "video" },
     {
       rotulo: "Professores",
       href: "/admin/professores",
+      icone: "musica",
       nota: String(professores.length),
     },
   ];
@@ -127,6 +129,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   /* A tela de entrada não tem menu — quem ainda não entrou não navega.
      A barra de cima fica, porque é ela que devolve o visitante ao protótipo. */
   const comMenu = secoes.length > 1 && pathname !== "/aluno/login";
+
+  /* Só o aluno ganha abas de rodapé: são cinco seções e um telefone. */
+  const comAbas = comMenu && papel === "aluno";
 
   return (
     <div className="flex min-h-full flex-col">
@@ -149,7 +154,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {comMenu && <MenuFaixa secoes={secoes} pathname={pathname} />}
+      {comMenu && !comAbas && <MenuFaixa secoes={secoes} pathname={pathname} />}
 
       <div
         className={`mx-auto flex w-full max-w-[92rem] flex-1 ${
@@ -158,10 +163,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
       >
         {comMenu && <MenuLateral secoes={secoes} pathname={pathname} />}
 
-        <main className="min-w-0 flex-1 px-5 py-8">{children}</main>
+        <main className={`min-w-0 flex-1 px-5 py-8 ${comAbas ? "pb-24 lg:pb-8" : ""}`}>
+          {children}
+        </main>
       </div>
 
-      <footer className="border-t border-line-soft">
+      <footer className={`border-t border-line-soft ${comAbas ? "pb-16 lg:pb-0" : ""}`}>
         <div className="mx-auto flex max-w-[92rem] flex-wrap items-center justify-between gap-2 px-5 py-4">
           <span className="etiqueta">
             GigMusic · protótipo navegável · dados fictícios
@@ -169,6 +176,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <span className="etiqueta">por Linkeed</span>
         </div>
       </footer>
+
+      {comAbas && (
+        <AbasDoAluno
+          secoes={secoes}
+          ehAtiva={(href) => ehAtiva(href, pathname)}
+        />
+      )}
     </div>
   );
 }
@@ -210,7 +224,7 @@ function ItemLateral({ secao, ativo }: { secao: Secao; ativo: boolean }) {
     <Link
       href={secao.href}
       aria-current={ativo ? "page" : undefined}
-      className={`group flex items-center justify-between gap-2 rounded-sm py-1.5 pr-3 pl-3 text-[0.875rem] transition-colors ${
+      className={`group flex items-center justify-between gap-2 rounded-controle py-2 pr-3 pl-3 text-[0.875rem] transition-colors ${
         ativo
           ? "bg-surface font-medium text-ink"
           : "text-ink-3 hover:bg-surface/60 hover:text-ink-2"
@@ -221,7 +235,10 @@ function ItemLateral({ secao, ativo }: { secao: Secao; ativo: boolean }) {
           : undefined
       }
     >
-      <span className="truncate">{secao.rotulo}</span>
+      <span className="flex min-w-0 items-center gap-2.5">
+        <Icone nome={secao.icone} tamanho={15} />
+        <span className="truncate">{secao.rotulo}</span>
+      </span>
       {secao.nota && (
         <span
           className="tabular shrink-0 font-[family-name:var(--font-mono)] text-[0.6875rem]"
@@ -256,7 +273,7 @@ function MenuFaixa({
               key={s.href}
               href={s.href}
               aria-current={ativo ? "page" : undefined}
-              className={`shrink-0 rounded-sm px-2.5 py-1.5 text-[0.8125rem] transition-colors ${
+              className={`shrink-0 rounded-controle px-2.5 py-1.5 text-[0.8125rem] transition-colors ${
                 ativo
                   ? "bg-surface-2 font-medium text-ink"
                   : "text-ink-3 hover:text-ink-2"
@@ -293,7 +310,7 @@ function SeletorDePapel({ atual }: { atual: Papel }) {
   return (
     <div className="flex items-center gap-2.5">
       <span className="etiqueta hidden md:inline">vendo como</span>
-      <div className="flex rounded-sm border border-line bg-surface p-0.5">
+      <div className="flex rounded-controle border border-line bg-surface p-0.5">
         {PAPEIS.map((p) => {
           const ativo = p.id === atual;
           return (
@@ -301,7 +318,7 @@ function SeletorDePapel({ atual }: { atual: Papel }) {
               key={p.id}
               href={p.entrada}
               aria-current={ativo ? "true" : undefined}
-              className={`rounded-[2px] px-2.5 py-1 text-[0.75rem] font-medium transition-colors ${
+              className={`rounded-selo px-2.5 py-1 text-[0.75rem] font-medium transition-colors ${
                 ativo ? "bg-amber text-contraste" : "text-ink-3 hover:text-ink-2"
               }`}
             >

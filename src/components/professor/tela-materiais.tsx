@@ -5,7 +5,7 @@ import { Botao, Cabecalho, Cartao } from "@/components/ui/primitivos";
 import { alunosDaTurma, PROFESSOR_DEMO } from "@/data/alunos";
 import { professorPorId, turmas } from "@/data/escola";
 import { materiais as materiaisBase, trilhas, videos } from "@/data/conteudo";
-import { dataCurta, primeiroNome } from "@/lib/formato";
+import { dataCurta } from "@/lib/formato";
 
 /*
   Materiais do professor.
@@ -58,7 +58,6 @@ export function TelaMateriais() {
       <Cabecalho
         etiqueta="Materiais"
         titulo="O que você publica para as suas turmas"
-        apoio={`${primeiroNome(professor.nome)}, o material entra na trilha dos alunos assim que você publica.`}
         acao={
           <Botao variante="principal" onClick={() => setPublicando((p) => !p)}>
             {publicando ? "Fechar" : "Publicar material"}
@@ -110,9 +109,14 @@ export function TelaMateriais() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-4 py-3">
-              <p className="text-[0.8125rem] text-ink-3">
-                {alcance} {alcance === 1 ? "aluno recebe" : "alunos recebem"} na
-                trilha, sem precisar de mensagem.
+              <p className="flex items-center gap-2 text-[0.8125rem] text-ink-2">
+                <span
+                  aria-hidden
+                  className="grid size-6 place-items-center rounded-controle bg-amber-suave font-[family-name:var(--font-mono)] text-[0.6875rem] text-amber"
+                >
+                  {alcance}
+                </span>
+                {alcance === 1 ? "aluno recebe" : "alunos recebem"}
               </p>
               <Botao
                 variante="principal"
@@ -167,7 +171,7 @@ export function TelaMateriais() {
                       </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-3">
-                      <span className="rounded-sm border border-line bg-surface-2 px-2 py-0.5 text-[0.75rem] text-ink-2">
+                      <span className="rounded-selo border border-line bg-surface-2 px-2 py-0.5 text-[0.75rem] text-ink-2">
                         {p.tipo}
                       </span>
                       <span className="etiqueta">{dataCurta(p.quando)}</span>
@@ -192,7 +196,7 @@ export function TelaMateriais() {
                     {materiais.map((m) => (
                       <span
                         key={m.id}
-                        className="rounded-sm border border-line bg-surface-2 px-2 py-0.5 text-[0.75rem] text-ink-2"
+                        className="rounded-selo border border-line bg-surface-2 px-2 py-0.5 text-[0.75rem] text-ink-2"
                       >
                         {m.titulo}
                       </span>
@@ -209,4 +213,4 @@ export function TelaMateriais() {
 }
 
 const campo =
-  "rounded-sm border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";
+  "rounded-controle border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";

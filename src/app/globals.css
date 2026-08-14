@@ -46,6 +46,12 @@
 
   /* o que se lê sobre âmbar, verde ou vermelho preenchidos */
   --contraste: #08090a;
+
+  /* forma — canto e elevação */
+  --r-selo: 6px;
+  --r-controle: 8px;
+  --r-cartao: 14px;
+  --sombra-cartao: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 30px -18px rgb(0 0 0 / 0.7);
 }
 
 :root[data-theme="light"] {
@@ -74,6 +80,9 @@
   --vencido-dim: #f6e1dc;
 
   --contraste: #ffffff;
+
+  /* o canto é o mesmo nos dois temas; só a sombra muda de peso */
+  --sombra-cartao: 0 1px 2px rgb(28 25 20 / 0.06), 0 10px 28px -18px rgb(28 25 20 / 0.18);
 }
 
 @theme inline {
@@ -95,12 +104,13 @@
   --color-amber-suave: var(--amber-suave);
 
   --color-pago: var(--pago);
-  --color-pago-dim: var(--pago-dim);
-  --color-aguardando: var(--aguardando);
-  --color-aguardando-dim: var(--aguardando-dim);
   --color-vencido: var(--vencido);
-  --color-vencido-dim: var(--vencido-dim);
   --color-contraste: var(--contraste);
+
+  --radius-selo: var(--r-selo);
+  --radius-controle: var(--r-controle);
+  --radius-cartao: var(--r-cartao);
+  --shadow-cartao: var(--sombra-cartao);
 
   /* Archivo só aparece em caixa alta destravada e em números grandes.
      Plex Sans carrega o texto corrido. Plex Mono é o mostrador: dinheiro,
@@ -129,15 +139,20 @@ body {
 
 /* ---------- a etiqueta da casa: caixa alta, entreletra larga ---------- */
 /* Ecoa o "G I G  M U S I C" do logo. É o único lugar onde Archivo aparece
-   em texto pequeno. */
+   em texto pequeno. Precisa viver em @layer components: sem camada, a regra
+   fica "não-camada" e vence qualquer utilitário do Tailwind combinado com
+   ela, não importa a especificidade — "etiqueta text-amber" renderizaria
+   cinza, com o âmbar silenciosamente engolido pelo --ink-3 daqui. */
 
-.etiqueta {
-  font-family: var(--font-display);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+@layer components {
+  .etiqueta {
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
 }
 
 /* ---------- foco visível, sempre ---------- */
@@ -179,8 +194,10 @@ body {
 
 /* ---------- números ---------- */
 
-.tabular {
-  font-variant-numeric: tabular-nums;
+@layer components {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

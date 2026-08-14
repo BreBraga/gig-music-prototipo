@@ -5,12 +5,16 @@ import {
   Botao,
   Cabecalho,
   Cartao,
-  Numero,
+  COR_DA_PRESENCA,
+  FaixaDeMetricas,
+  Metrica,
+  ROTULO_DA_PRESENCA,
   SeloPresenca,
 } from "@/components/ui/primitivos";
+import { FitaDePresenca, type QuadradoDaFita } from "@/components/ui/graficos";
 import { contextoDoAluno, PROXIMAS_AULAS } from "./contexto";
 import { presencaDoAluno, resumoDePresenca } from "@/data/historico";
-import { dataCurta, dataLonga, primeiroNome } from "@/lib/formato";
+import { capitalizar, dataCurta, dataLonga, primeiroNome } from "@/lib/formato";
 
 /*
   Presença e falta.
@@ -26,40 +30,45 @@ export function TelaPresenca() {
 
   const resumo = resumoDePresenca();
 
+  /* A frequência inteira numa fita: um quadrado por aula, do mais
+     antigo ao mais recente. Duas manchas vermelhas seguidas de âmbar
+     contam a história da reposição sem precisar escrevê-la. */
+  const fita: QuadradoDaFita[] = [...presencaDoAluno]
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .map((r) => ({
+      chave: `${r.data}-${r.status}`,
+      cor: COR_DA_PRESENCA[r.status],
+      titulo: `${dataCurta(r.data)} · ${ROTULO_DA_PRESENCA[r.status]}`,
+    }));
+
   return (
     <>
       <Cabecalho
         etiqueta="Presença"
         titulo="Suas aulas e faltas"
-        apoio="Avise a falta por aqui. A escola e o professor são notificados na hora, e a reposição é agendada nos horários realmente livres."
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-4">
-        <div className="bg-surface px-4 py-4">
-          <Numero
-            valor={`${resumo.frequencia}%`}
-            rotulo="de frequência"
-            cor="var(--pago)"
-            destaque
-          />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={String(resumo.presentes)} rotulo="aulas assistidas" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero
-            valor={String(resumo.faltas)}
-            rotulo="faltas"
-            cor={resumo.faltas ? "var(--vencido)" : undefined}
-          />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero
-            valor={String(resumo.reposicoes)}
-            rotulo="reposições feitas"
-            cor="var(--amber)"
-          />
-        </div>
+      <FaixaDeMetricas>
+        <Metrica valor={`${resumo.frequencia}%`} rotulo="de frequência" icone="check" cor="var(--pago)" destaque />
+        <Metrica valor={String(resumo.presentes)} rotulo="aulas assistidas" icone="calendario" />
+        <Metrica
+          valor={String(resumo.faltas)}
+          rotulo="faltas"
+          icone="alerta"
+          cor={resumo.faltas ? "var(--vencido)" : undefined}
+        />
+        <Metrica valor={String(resumo.reposicoes)} rotulo="reposições feitas" icone="relogio" cor="var(--amber)" />
+      </FaixaDeMetricas>
+
+      <div className="mb-6">
+        <Cartao
+          titulo="Sua frequência"
+          acessorio={<span className="etiqueta">{resumo.total} aulas</span>}
+        >
+          <div className="px-4 py-4">
+            <FitaDePresenca registros={fita} />
+          </div>
+        </Cartao>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
@@ -99,9 +108,9 @@ export function TelaPresenca() {
             })}
           </ul>
           {avisadas.length > 0 && (
-            <p className="border-t border-line-soft px-4 py-3 text-[0.8125rem] text-ink-2">
-              A escola e {primeiroNome(professor.nome)} foram avisados. Você
-              receberá os horários livres para escolher a reposição.
+            <p className="flex items-center gap-2 border-t border-line-soft px-4 py-3 text-[0.8125rem] text-amber">
+              <span aria-hidden className="block size-1.5 rounded-full bg-amber" />
+              Escola e professor avisados · reposição a agendar
             </p>
           )}
         </Cartao>
@@ -137,8 +146,4 @@ export function TelaPresenca() {
       </div>
     </>
   );
-}
-
-function capitalizar(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }

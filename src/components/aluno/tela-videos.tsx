@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Cabecalho, Cartao } from "@/components/ui/primitivos";
+import { BarraDeFiltro } from "@/components/ui/barra-de-filtro";
 import { contextoDoAluno } from "./contexto";
 import { trilhas, videos } from "@/data/conteudo";
+import { useFiltro } from "@/lib/use-filtro";
 import { dataCurta } from "@/lib/formato";
 
 /*
@@ -17,8 +19,9 @@ import { dataCurta } from "@/lib/formato";
 
 export function TelaVideos() {
   const { aluno, trilha } = contextoDoAluno();
-  const [busca, setBusca] = useState("");
-  const [soMinhas, setSoMinhas] = useState(false);
+  const { valor, definir } = useFiltro();
+  const busca = valor("q", "");
+  const soMinhas = valor("trilha", "todas") === "minhas";
 
   const minhas = useMemo(
     () => trilhas.filter((t) => t.instrumento === aluno.instrumento),
@@ -35,15 +38,22 @@ export function TelaVideos() {
 
   const termo = busca.trim().toLowerCase();
 
+  /* `todos` guarda os vídeos da trilha inteira, sem o filtro de busca — a
+     barra de conclusão descreve a trilha, não a busca. Filtrar `termo`
+     antes de calcular a fração faria a barra pular para descrever só os
+     vídeos que bateram com a pesquisa, e não a trilha como um todo. */
   const visiveis = ordenadas
     .filter((t) => !soMinhas || t.instrumento === aluno.instrumento)
-    .map((t) => ({
-      trilha: t,
-      videos: videos.filter(
-        (v) =>
-          v.trilhaId === t.id && (!termo || v.titulo.toLowerCase().includes(termo)),
-      ),
-    }))
+    .map((t) => {
+      const todos = videos.filter((v) => v.trilhaId === t.id);
+      return {
+        trilha: t,
+        todos,
+        videos: todos.filter(
+          (v) => !termo || v.titulo.toLowerCase().includes(termo),
+        ),
+      };
+    })
     .filter((g) => g.videos.length > 0);
 
   const encontrados = visiveis.reduce((t, g) => t + g.videos.length, 0);
@@ -53,30 +63,32 @@ export function TelaVideos() {
       <Cabecalho
         etiqueta="Vídeos"
         titulo="Biblioteca da escola"
-        apoio={`${videos.length} aulas gravadas, em ${trilhas.length} trilhas. As de ${aluno.instrumento.toLowerCase()} vêm primeiro.`}
       />
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <input
-          type="search"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar por título"
-          aria-label="Buscar vídeo por título"
-          className="w-56 rounded-sm border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3"
-        />
-        <button
-          type="button"
-          onClick={() => setSoMinhas((v) => !v)}
-          aria-pressed={soMinhas}
-          className="rounded-sm border px-2.5 py-1.5 text-[0.8125rem] font-medium transition-colors"
-          style={{
-            borderColor: soMinhas ? "var(--amber)" : "var(--line)",
-            color: soMinhas ? "var(--amber)" : "var(--ink-3)",
+        <BarraDeFiltro
+          busca={{
+            valor: busca,
+            onMudar: (v) => definir("q", v, ""),
+            rotulo: "Buscar vídeo por título",
+            dica: "Buscar por título",
           }}
-        >
-          Só {aluno.instrumento.toLowerCase()} ({minhas.length})
-        </button>
+          opcoes={[
+            {
+              chave: "trilha",
+              rotulo: "Filtrar por trilha",
+              valor: soMinhas ? "minhas" : "todas",
+              onMudar: (v) => definir("trilha", v, "todas"),
+              itens: [
+                { valor: "todas", rotulo: "Todas as trilhas" },
+                {
+                  valor: "minhas",
+                  rotulo: `Só ${aluno.instrumento.toLowerCase()} (${minhas.length})`,
+                },
+              ],
+            },
+          ]}
+        />
         <span className="etiqueta ml-auto">
           {encontrados} {encontrados === 1 ? "vídeo" : "vídeos"}
         </span>
@@ -90,13 +102,27 @@ export function TelaVideos() {
         </Cartao>
       ) : (
         <div className="flex flex-col gap-4">
-          {visiveis.map(({ trilha: t, videos: lista }) => (
+          {visiveis.map(({ trilha: t, todos, videos: lista }) => (
             <Cartao
               key={t.id}
               titulo={t.nome}
               acessorio={
-                <span className="etiqueta">
-                  {t.id === trilha.id ? "sua trilha" : `${t.nivel}`}
+                <span className="flex items-center gap-2.5">
+                  <span className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-3">
+                    <span
+                      className="block h-full rounded-full bg-pago"
+                      style={{
+                        width: `${
+                          (todos.filter((v) => v.assistido).length /
+                            todos.length) *
+                          100
+                        }%`,
+                      }}
+                    />
+                  </span>
+                  <span className="etiqueta">
+                    {t.id === trilha.id ? "sua trilha" : t.nivel}
+                  </span>
                 </span>
               }
               className={t.id === trilha.id ? "border-amber-dim" : undefined}

@@ -19,7 +19,6 @@ export function TelaAvisos() {
       <Cabecalho
         etiqueta="Avisos"
         titulo="Recados da escola"
-        apoio="Tudo o que a GigMusic publicou, em ordem. Aqui não se perde entre outras conversas."
       />
 
       {ordenados.length === 0 ? (
@@ -36,10 +35,13 @@ export function TelaAvisos() {
           {ordenados.map((a) => (
             <article
               key={a.id}
-              className="rounded-sm border border-line bg-surface px-4 py-4"
+              className="rounded-cartao border border-line-soft bg-surface px-4 py-4 shadow-cartao"
               style={{ borderLeft: "3px solid var(--amber)" }}
             >
-              <p className="etiqueta mb-1.5">{dataLonga(a.data)}</p>
+              <p className="etiqueta mb-1.5 flex items-center gap-2">
+                <span aria-hidden className="block size-1.5 rounded-full bg-amber" />
+                {dataLonga(a.data)}
+              </p>
               <h2 className="font-[family-name:var(--font-display)] text-[1.0625rem] font-semibold tracking-[-0.01em] text-ink">
                 {a.titulo}
               </h2>
