@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Botao, Cabecalho, Cartao } from "@/components/ui/primitivos";
+import { GradeDeOcupacao, type FaixaDaGrade } from "@/components/ui/graficos";
 import { alunosDaTurma } from "@/data/alunos";
 import {
   professorPorId,
@@ -59,6 +60,28 @@ export function TelaAgenda() {
 
   const turmas = useMemo(() => [...turmasBase, ...novas], [novas]);
 
+  const [diaVisivel, setDiaVisivel] = useState<DiaSemana>("qua");
+
+  /* A promessa de "não deixa marcar duas aulas na mesma sala" fica mais
+     clara vendo as três salas lado a lado do que lendo a frase. */
+  const ocupacao: FaixaDaGrade[] = useMemo(
+    () =>
+      salas.map((sala) => ({
+        chave: sala.id,
+        rotulo: sala.nome,
+        blocos: turmas
+          .filter((t) => t.salaId === sala.id && t.dia === diaVisivel)
+          .map((t) => ({
+            chave: t.id,
+            de: t.inicio,
+            ate: t.fim,
+            texto: t.instrumento,
+            cor: COR_DO_PROFESSOR[t.professorId] ?? "var(--ink-3)",
+          })),
+      })),
+    [turmas, diaVisivel],
+  );
+
   return (
     <>
       <Cabecalho
@@ -85,6 +108,35 @@ export function TelaAgenda() {
           />
         </div>
       )}
+
+      <div className="mb-6">
+        <Cartao
+          titulo="Ocupação das salas"
+          acessorio={
+            <div className="flex flex-wrap gap-1">
+              {DIAS.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setDiaVisivel(d.id)}
+                  aria-pressed={diaVisivel === d.id}
+                  className={`rounded-selo px-2 py-1 text-[0.75rem] font-medium transition-colors ${
+                    diaVisivel === d.id
+                      ? "bg-surface-3 text-ink"
+                      : "text-ink-3 hover:text-ink-2"
+                  }`}
+                >
+                  {d.curto}
+                </button>
+              ))}
+            </div>
+          }
+        >
+          <div className="px-4 py-4">
+            <GradeDeOcupacao faixas={ocupacao} inicio="10:00" fim="20:00" />
+          </div>
+        </Cartao>
+      </div>
 
       <Cartao
         titulo="Grade da semana"
@@ -146,7 +198,7 @@ export function TelaAgenda() {
                             return (
                               <div
                                 key={t.id}
-                                className="rounded-sm bg-surface-2 px-2 py-1.5"
+                                className="rounded-controle bg-surface-2 px-2 py-1.5"
                                 style={{
                                   borderLeft: `2px solid ${COR_DO_PROFESSOR[t.professorId] ?? "var(--ink-3)"}`,
                                 }}

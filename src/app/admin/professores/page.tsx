@@ -1,6 +1,7 @@
 import { Cabecalho, Cartao, Metrica } from "@/components/ui/primitivos";
+import { Barras, type ItemDeBarra } from "@/components/ui/graficos";
 import { alunosDoProfessor } from "@/data/alunos";
-import { professores, salaPorId, turmas } from "@/data/escola";
+import { professores, turmas } from "@/data/escola";
 import { cobrancaPorAluno } from "@/data/financeiro";
 import { dataCurta, dinheiroCurto, primeiroNome } from "@/lib/formato";
 
@@ -35,6 +36,16 @@ export default function Professores() {
           const porDia = DIAS.map((dia) => ({
             dia,
             turmas: minhasTurmas.filter((t) => t.dia === dia),
+          }));
+
+          /* Carga semanal: uma barra por dia, contra o dia mais cheio
+             deste professor. Diz de relance onde ele está apertado. */
+          const maiorDoDia = Math.max(1, ...porDia.map((d) => d.turmas.length));
+          const carga: ItemDeBarra[] = porDia.map(({ dia, turmas: doDia }) => ({
+            rotulo: NOME_DO_DIA[dia],
+            fracao: doDia.length / maiorDoDia,
+            cor: doDia.length ? "var(--amber)" : "var(--surface-3)",
+            valor: doDia.length ? `${doDia.length}h` : "livre",
           }));
 
           return (
@@ -74,36 +85,8 @@ export default function Professores() {
               </div>
 
               <div className="border-t border-line px-4 py-3">
-                <p className="etiqueta mb-2.5">Grade da semana</p>
-                <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
-                  {porDia.map(({ dia, turmas: doDia }) => (
-                    <div key={dia} className="min-w-0">
-                      <p className="etiqueta mb-1.5">{NOME_DO_DIA[dia]}</p>
-                      {doDia.length === 0 ? (
-                        <p className="text-[0.8125rem] text-ink-3">livre</p>
-                      ) : (
-                        <ul className="flex flex-col gap-1">
-                          {doDia.map((t) => (
-                            <li
-                              key={t.id}
-                              className="rounded-sm border-l-2 border-amber bg-surface-2 px-2 py-1"
-                            >
-                              <span className="tabular block font-[family-name:var(--font-mono)] text-[0.75rem] text-amber">
-                                {t.inicio}
-                              </span>
-                              <span className="block truncate text-[0.75rem] text-ink-2">
-                                {t.instrumento}
-                              </span>
-                              <span className="block truncate text-[0.6875rem] text-ink-3">
-                                {salaPorId.get(t.salaId)?.nome}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                <p className="etiqueta mb-3">Carga da semana</p>
+                <Barras itens={carga} />
               </div>
 
               <div className="border-t border-line px-4 py-3">
