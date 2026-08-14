@@ -197,95 +197,130 @@ export function TelaAlunos() {
             Nenhum aluno com esses filtros.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[52rem] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-line">
-                  {[
-                    "Aluno",
-                    "Instrumento",
-                    "Turma",
-                    "Professor",
-                    "Mensalidade",
-                    "Situação",
-                    "Desde",
-                  ].map((h) => (
-                    <th key={h} className="etiqueta px-4 py-2.5 font-semibold">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {lista.map((a) => {
-                  const turma = turmaPorId.get(a.turmaId);
-                  const professor = professorPorId.get(a.professorId);
-                  const cobranca = cobrancaPorAluno.get(a.id);
-                  const ativo = selecionado === a.id;
+          <>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[52rem] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-line">
+                    {[
+                      "Aluno",
+                      "Instrumento",
+                      "Turma",
+                      "Professor",
+                      "Mensalidade",
+                      "Situação",
+                      "Desde",
+                    ].map((h) => (
+                      <th key={h} className="etiqueta px-4 py-2.5 font-semibold">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {lista.map((a) => {
+                    const turma = turmaPorId.get(a.turmaId);
+                    const professor = professorPorId.get(a.professorId);
+                    const cobranca = cobrancaPorAluno.get(a.id);
+                    const ativo = selecionado === a.id;
 
-                  return (
-                    <tr
-                      key={a.id}
-                      onClick={() => setSelecionado(ativo ? null : a.id)}
-                      className={`cursor-pointer border-b border-line-soft transition-colors last:border-b-0 hover:bg-surface-2 ${
-                        ativo ? "bg-surface-2" : ""
-                      }`}
+                    return (
+                      <tr
+                        key={a.id}
+                        onClick={() => setSelecionado(ativo ? null : a.id)}
+                        className={`cursor-pointer border-b border-line-soft transition-colors last:border-b-0 hover:bg-surface-2 ${
+                          ativo ? "bg-surface-2" : ""
+                        }`}
+                      >
+                        <td className="px-4 py-2.5">
+                          <span className="flex items-center gap-2.5">
+                            <span
+                              aria-hidden
+                              className="tabular flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-3 font-[family-name:var(--font-display)] text-[0.625rem] font-semibold text-ink-3"
+                            >
+                              {iniciais(a.nome)}
+                            </span>
+                            <span className="text-[0.875rem] text-ink">
+                              {a.nome}
+                            </span>
+                          </span>
+                        </td>
+                        <td className="px-4 py-2.5 text-[0.8125rem] text-ink-2">
+                          {a.instrumento}
+                          <span className="text-ink-3"> · {a.nivel}</span>
+                        </td>
+                        <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink-3">
+                          {turma ? `${turma.dia} ${turma.inicio}` : "—"}
+                        </td>
+                        <td className="px-4 py-2.5 text-[0.8125rem] text-ink-2">
+                          {professor ? primeiroNome(professor.nome) : "—"}
+                        </td>
+                        <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink">
+                          {dinheiro(a.mensalidade)}
+                          {a.desconto && (
+                            <span
+                              className="ml-1.5 text-[0.6875rem] text-amber"
+                              title={`${a.desconto.motivo} — de ${dinheiro(a.mensalidadeCheia)}`}
+                            >
+                              −
+                              {a.desconto.tipo === "percentual"
+                                ? `${a.desconto.valor}%`
+                                : dinheiro(a.desconto.valor)}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-2.5">
+                          {cobranca ? (
+                            <SeloCobranca status={cobranca.status} />
+                          ) : (
+                            <span className="etiqueta text-amber">
+                              cobrança emitida
+                            </span>
+                          )}
+                        </td>
+                        <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink-3">
+                          {dataCurta(a.desde)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <ul className="divide-y divide-line-soft md:hidden">
+              {lista.map((a) => {
+                const cobranca = cobrancaPorAluno.get(a.id);
+                const professor = professorPorId.get(a.professorId);
+                return (
+                  <li key={a.id}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelecionado(selecionado === a.id ? null : a.id)
+                      }
+                      className="flex w-full flex-col gap-2 px-4 py-3 text-left transition-colors hover:bg-surface-2"
                     >
-                      <td className="px-4 py-2.5">
-                        <span className="flex items-center gap-2.5">
-                          <span
-                            aria-hidden
-                            className="tabular flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-3 font-[family-name:var(--font-display)] text-[0.625rem] font-semibold text-ink-3"
-                          >
-                            {iniciais(a.nome)}
-                          </span>
-                          <span className="text-[0.875rem] text-ink">
-                            {a.nome}
-                          </span>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="truncate text-[0.875rem] text-ink">
+                          {a.nome}
                         </span>
-                      </td>
-                      <td className="px-4 py-2.5 text-[0.8125rem] text-ink-2">
-                        {a.instrumento}
-                        <span className="text-ink-3"> · {a.nivel}</span>
-                      </td>
-                      <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink-3">
-                        {turma ? `${turma.dia} ${turma.inicio}` : "—"}
-                      </td>
-                      <td className="px-4 py-2.5 text-[0.8125rem] text-ink-2">
-                        {professor ? primeiroNome(professor.nome) : "—"}
-                      </td>
-                      <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink">
-                        {dinheiro(a.mensalidade)}
-                        {a.desconto && (
-                          <span
-                            className="ml-1.5 text-[0.6875rem] text-amber"
-                            title={`${a.desconto.motivo} — de ${dinheiro(a.mensalidadeCheia)}`}
-                          >
-                            −
-                            {a.desconto.tipo === "percentual"
-                              ? `${a.desconto.valor}%`
-                              : dinheiro(a.desconto.valor)}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        {cobranca ? (
-                          <SeloCobranca status={cobranca.status} />
-                        ) : (
-                          <span className="etiqueta text-amber">
-                            cobrança emitida
-                          </span>
-                        )}
-                      </td>
-                      <td className="tabular px-4 py-2.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-ink-3">
-                        {dataCurta(a.desde)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        <span className="tabular shrink-0 font-[family-name:var(--font-mono)] text-[0.875rem] text-ink">
+                          {dinheiro(a.mensalidade)}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="etiqueta">
+                          {a.instrumento} · {professor && primeiroNome(professor.nome)}
+                        </span>
+                        {cobranca && <SeloCobranca status={cobranca.status} />}
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
       </Cartao>
 

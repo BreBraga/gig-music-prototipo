@@ -180,6 +180,7 @@ export default function PainelDoDia() {
                   <li key={c.id}>
                     <Link
                       href={`/admin/financeiro?status=vencido#${c.alunoId}`}
+                      scroll={false}
                       className="flex items-baseline justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-surface-2"
                     >
                       <div className="min-w-0">

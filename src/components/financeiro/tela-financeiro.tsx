@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Botao,
@@ -94,6 +94,26 @@ export function TelaFinanceiro() {
         ),
     );
   }, [filtro]);
+
+  /* O painel manda para cá com "#<id-do-aluno>" — em telas largas o
+     próprio navegador rola até a linha da tabela. Abaixo de md a tabela
+     some (só a lista de cartões fica de pé) e o alvo original perde a
+     caixa, então a rolagem some junto. Aqui o componente procura, entre
+     as duas versões da linha, a que estiver realmente desenhada, e rola
+     até ela — a margem de rolagem de cada uma cuida do cabeçalho fixo. */
+  useEffect(() => {
+    const alvo = window.location.hash.slice(1);
+    if (!alvo) return;
+    const candidatos = document.querySelectorAll<HTMLElement>(
+      `[data-aluno-id="${CSS.escape(alvo)}"]`,
+    );
+    for (const el of candidatos) {
+      if (el.getClientRects().length > 0) {
+        el.scrollIntoView({ block: "start" });
+        break;
+      }
+    }
+  }, []);
 
   function emitir() {
     setEmissao("emitindo");
@@ -199,7 +219,7 @@ export function TelaFinanceiro() {
           </div>
         }
       >
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[46rem] border-collapse text-left">
             <thead>
               <tr className="border-b border-line">
@@ -220,10 +240,10 @@ export function TelaFinanceiro() {
                 return (
                   <tr
                     key={c.id}
-                    id={c.alunoId}
+                    data-aluno-id={c.alunoId}
                     onMouseEnter={() => setSelecionado(c.alunoId)}
                     onMouseLeave={() => setSelecionado(null)}
-                    className={`scroll-mt-32 border-b border-line-soft transition-colors last:border-b-0 ${
+                    className={`scroll-mt-40 border-b border-line-soft transition-colors last:border-b-0 ${
                       ativo ? "bg-surface-2" : ""
                     }`}
                   >
@@ -264,6 +284,37 @@ export function TelaFinanceiro() {
             </tbody>
           </table>
         </div>
+
+        <ul className="divide-y divide-line-soft md:hidden">
+          {lista.map((c) => {
+            const aluno = alunoPorId.get(c.alunoId)!;
+            return (
+              <li
+                key={c.id}
+                data-aluno-id={c.alunoId}
+                className="scroll-mt-40 flex flex-col gap-2 px-4 py-3"
+              >
+                <div className="flex items-baseline justify-between gap-3">
+                  <Link
+                    href={`/admin/alunos?q=${encodeURIComponent(aluno.nome)}`}
+                    className="truncate text-[0.875rem] text-ink"
+                  >
+                    {aluno.nome}
+                  </Link>
+                  <span className="tabular shrink-0 font-[family-name:var(--font-mono)] text-[0.875rem] text-ink">
+                    {dinheiro(c.valor)}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="etiqueta">
+                    {aluno.instrumento} · vence {dataCurta(c.vencimento)}
+                  </span>
+                  <SeloCobranca status={c.status} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </Cartao>
     </>
   );
