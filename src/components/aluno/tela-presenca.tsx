@@ -5,7 +5,8 @@ import {
   Botao,
   Cabecalho,
   Cartao,
-  Numero,
+  FaixaDeMetricas,
+  Metrica,
   SeloPresenca,
 } from "@/components/ui/primitivos";
 import { contextoDoAluno, PROXIMAS_AULAS } from "./contexto";
@@ -31,36 +32,19 @@ export function TelaPresenca() {
       <Cabecalho
         etiqueta="Presença"
         titulo="Suas aulas e faltas"
-        apoio="Avise a falta por aqui. A escola e o professor são notificados na hora, e a reposição é agendada nos horários realmente livres."
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-4">
-        <div className="bg-surface px-4 py-4">
-          <Numero
-            valor={`${resumo.frequencia}%`}
-            rotulo="de frequência"
-            cor="var(--pago)"
-            destaque
-          />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={String(resumo.presentes)} rotulo="aulas assistidas" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero
-            valor={String(resumo.faltas)}
-            rotulo="faltas"
-            cor={resumo.faltas ? "var(--vencido)" : undefined}
-          />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero
-            valor={String(resumo.reposicoes)}
-            rotulo="reposições feitas"
-            cor="var(--amber)"
-          />
-        </div>
-      </div>
+      <FaixaDeMetricas>
+        <Metrica valor={`${resumo.frequencia}%`} rotulo="de frequência" icone="check" cor="var(--pago)" destaque />
+        <Metrica valor={String(resumo.presentes)} rotulo="aulas assistidas" icone="calendario" />
+        <Metrica
+          valor={String(resumo.faltas)}
+          rotulo="faltas"
+          icone="alerta"
+          cor={resumo.faltas ? "var(--vencido)" : undefined}
+        />
+        <Metrica valor={String(resumo.reposicoes)} rotulo="reposições feitas" icone="relogio" cor="var(--amber)" />
+      </FaixaDeMetricas>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
         <Cartao className="self-start" titulo="Avisar falta">

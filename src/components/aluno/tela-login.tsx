@@ -106,4 +106,4 @@ export function TelaLogin() {
 }
 
 const campo =
-  "rounded-sm border border-line bg-surface-2 px-2.5 py-2 text-[0.875rem] text-ink placeholder:text-ink-3";
+  "rounded-controle border border-line bg-surface-2 px-2.5 py-2 text-[0.875rem] text-ink placeholder:text-ink-3";

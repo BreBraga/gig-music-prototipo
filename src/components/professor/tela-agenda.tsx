@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Cabecalho, Cartao, Numero } from "@/components/ui/primitivos";
+import { Cabecalho, Cartao, FaixaDeMetricas, Metrica } from "@/components/ui/primitivos";
 import { alunosDaTurma, alunosDoProfessor, PROFESSOR_DEMO } from "@/data/alunos";
-import { HOJE, professorPorId, salaPorId, turmas } from "@/data/escola";
-import { dataLonga, primeiroNome } from "@/lib/formato";
+import { professorPorId, salaPorId, turmas } from "@/data/escola";
+import { primeiroNome } from "@/lib/formato";
 
 /*
   A semana do professor.
@@ -33,28 +33,14 @@ export function TelaAgendaProfessor() {
       <Cabecalho
         etiqueta="Agenda"
         titulo={`Sua semana, ${primeiroNome(professor.nome)}`}
-        apoio={capitalizar(dataLonga(HOJE))}
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-4">
-        <div className="bg-surface px-4 py-4">
-          <Numero
-            valor={String(deHoje.length)}
-            rotulo="aulas hoje"
-            cor="var(--amber)"
-            destaque
-          />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={String(minhas.length)} rotulo="aulas na semana" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={`${minhas.length}h`} rotulo="em sala" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={String(alunos.length)} rotulo="alunos" />
-        </div>
-      </div>
+      <FaixaDeMetricas>
+        <Metrica valor={String(deHoje.length)} rotulo="aulas hoje" icone="calendario" cor="var(--amber)" destaque />
+        <Metrica valor={String(minhas.length)} rotulo="aulas na semana" icone="agenda" />
+        <Metrica valor={`${minhas.length}h`} rotulo="em sala" icone="relogio" />
+        <Metrica valor={String(alunos.length)} rotulo="alunos" icone="alunos" />
+      </FaixaDeMetricas>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {DIAS.map((dia) => {
@@ -117,8 +103,4 @@ export function TelaAgendaProfessor() {
       </div>
     </>
   );
-}
-
-function capitalizar(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }

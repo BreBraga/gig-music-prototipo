@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Cabecalho, Cartao, Numero } from "@/components/ui/primitivos";
+import { Cabecalho, Cartao, FaixaDeMetricas, Metrica } from "@/components/ui/primitivos";
 import { contextoDoAluno, PROXIMAS_AULAS } from "./contexto";
 import { materiaisDaTrilha, videosDaTrilha } from "@/data/conteudo";
 import { dataLonga, dinheiro, primeiroNome } from "@/lib/formato";
@@ -34,7 +34,6 @@ export function TelaTrilha() {
       <Cabecalho
         etiqueta="Trilha"
         titulo={`Olá, ${primeiroNome(aluno.nome)}`}
-        apoio={`${aluno.instrumento} ${aluno.nivel.toLowerCase()} com ${professor.nome} · ${sala.nome}`}
       />
 
       {cobranca.status === "vencido" && (
@@ -50,23 +49,16 @@ export function TelaTrilha() {
         </Link>
       )}
 
-      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-4">
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={`${progresso}%`} rotulo="da trilha" cor="var(--amber)" destaque />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={`${feitos}/${videos.length}`} rotulo="vídeos" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={String(materiais.length)} rotulo="materiais" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero
-            valor={proximaAula.hora}
-            rotulo={proximaAula.hoje ? "sua aula é hoje" : "próxima aula"}
-          />
-        </div>
-      </div>
+      <FaixaDeMetricas>
+        <Metrica valor={`${progresso}%`} rotulo="da trilha" icone="trilha" cor="var(--amber)" destaque />
+        <Metrica valor={`${feitos}/${videos.length}`} rotulo="vídeos" icone="video" />
+        <Metrica valor={String(materiais.length)} rotulo="materiais" icone="materiais" />
+        <Metrica
+          valor={proximaAula.hora}
+          rotulo={proximaAula.hoje ? "sua aula é hoje" : "próxima aula"}
+          icone="relogio"
+        />
+      </FaixaDeMetricas>
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <Cartao

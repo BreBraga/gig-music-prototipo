@@ -1,4 +1,4 @@
-import { Cabecalho, Cartao, Numero } from "@/components/ui/primitivos";
+import { Cabecalho, Cartao, Metrica } from "@/components/ui/primitivos";
 import { alunosDoProfessor } from "@/data/alunos";
 import { professores, salaPorId, turmas } from "@/data/escola";
 import { cobrancaPorAluno } from "@/data/financeiro";
@@ -21,7 +21,6 @@ export default function Professores() {
       <Cabecalho
         etiqueta="Professores"
         titulo={`${professores.length} professores`}
-        apoio="Quem dá aula do quê, para quantos alunos, e quanto cada um movimenta por mês."
       />
 
       <div className="flex flex-col gap-6">
@@ -48,29 +47,16 @@ export default function Professores() {
                 </span>
               }
             >
-              <div className="grid grid-cols-2 gap-px bg-line md:grid-cols-4">
-                <div className="bg-surface px-4 py-4">
-                  <Numero
-                    valor={String(meusAlunos.length)}
-                    rotulo="alunos"
-                  />
-                </div>
-                <div className="bg-surface px-4 py-4">
-                  <Numero
-                    valor={String(minhasTurmas.length)}
-                    rotulo="turmas"
-                  />
-                </div>
-                <div className="bg-surface px-4 py-4">
-                  <Numero valor={`${horas}h`} rotulo="por semana" />
-                </div>
-                <div className="bg-surface px-4 py-4">
-                  <Numero
-                    valor={dinheiroCurto(receita)}
-                    rotulo="movimenta por mês"
-                    cor="var(--amber)"
-                  />
-                </div>
+              <div className="grid grid-cols-2 gap-2.5 px-4 py-4 md:grid-cols-4">
+                <Metrica valor={String(meusAlunos.length)} rotulo="alunos" icone="alunos" />
+                <Metrica valor={String(minhasTurmas.length)} rotulo="turmas" icone="agenda" />
+                <Metrica valor={`${horas}h`} rotulo="por semana" icone="relogio" />
+                <Metrica
+                  valor={dinheiroCurto(receita)}
+                  rotulo="movimenta por mês"
+                  icone="dinheiro"
+                  cor="var(--amber)"
+                />
               </div>
 
               <div className="border-t border-line px-4 py-3">

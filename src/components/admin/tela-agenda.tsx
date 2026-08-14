@@ -64,7 +64,6 @@ export function TelaAgenda() {
       <Cabecalho
         etiqueta="Agenda"
         titulo="A semana inteira da escola"
-        apoio="Três salas, três professores. O sistema não deixa marcar duas aulas na mesma sala e no mesmo horário."
         acao={
           <Botao
             variante="principal"
@@ -357,7 +356,7 @@ function FormularioDeAgendamento({
 }
 
 const estiloCampo =
-  "rounded-sm border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink";
+  "rounded-controle border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink";
 
 function Campo({
   rotulo,

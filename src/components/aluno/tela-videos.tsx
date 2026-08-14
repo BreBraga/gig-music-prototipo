@@ -53,7 +53,6 @@ export function TelaVideos() {
       <Cabecalho
         etiqueta="Vídeos"
         titulo="Biblioteca da escola"
-        apoio={`${videos.length} aulas gravadas, em ${trilhas.length} trilhas. As de ${aluno.instrumento.toLowerCase()} vêm primeiro.`}
       />
 
       <div className="mb-6 flex flex-wrap items-center gap-3">

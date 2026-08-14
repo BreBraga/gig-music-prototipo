@@ -66,7 +66,6 @@ export function TelaAvaliacoes() {
       <Cabecalho
         etiqueta="Avaliações"
         titulo="Como cada aluno está evoluindo"
-        apoio="Conceito por competência, não nota. O que o aluno e o responsável leem é a palavra, não o número."
       />
 
       <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
@@ -166,7 +165,7 @@ export function TelaAvaliacoes() {
                           aria-pressed={valor === n}
                           aria-label={`${n} — ${CONCEITOS[n]}`}
                           title={CONCEITOS[n]}
-                          className="tabular size-7 rounded-sm border font-[family-name:var(--font-mono)] text-[0.75rem] transition-colors"
+                          className="tabular size-7 rounded-selo border font-[family-name:var(--font-mono)] text-[0.75rem] transition-colors"
                           style={{
                             borderColor:
                               n <= valor ? COR_DO_CONCEITO[valor] : "var(--line)",
@@ -200,7 +199,7 @@ export function TelaAvaliacoes() {
                   }}
                   rows={3}
                   placeholder="O que o aluno precisa treinar até a próxima aula"
-                  className="resize-y rounded-sm border border-line bg-surface-2 px-2.5 py-2 text-[0.875rem] leading-relaxed text-ink placeholder:text-ink-3"
+                  className="resize-y rounded-controle border border-line bg-surface-2 px-2.5 py-2 text-[0.875rem] leading-relaxed text-ink placeholder:text-ink-3"
                 />
               </label>
             </div>

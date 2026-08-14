@@ -5,7 +5,8 @@ import {
   Botao,
   Cabecalho,
   Cartao,
-  Numero,
+  FaixaDeMetricas,
+  Metrica,
   SeloCobranca,
 } from "@/components/ui/primitivos";
 import { OndaDoMes } from "./onda-do-mes";
@@ -66,7 +67,6 @@ export function TelaFinanceiro() {
       <Cabecalho
         etiqueta={`Financeiro · ${competenciaLonga(COMPETENCIA)}`}
         titulo="Quem pagou e quem não pagou"
-        apoio="A baixa é automática: o banco avisa o sistema no instante do pagamento. Esta tela é só leitura do que já aconteceu."
         acao={
           <div className="flex flex-col items-end gap-1.5">
             <Botao
@@ -87,28 +87,32 @@ export function TelaFinanceiro() {
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-4">
-        <Celula
+      <FaixaDeMetricas>
+        <Metrica
           valor={dinheiroCurto(resumo.recebido)}
           rotulo={`recebido · ${resumo.qtdPago} alunos`}
+          icone="check"
           cor="var(--pago)"
           destaque
         />
-        <Celula
+        <Metrica
           valor={dinheiroCurto(resumo.aguardando)}
           rotulo={`aguardando · ${resumo.qtdAguardando} alunos`}
+          icone="relogio"
         />
-        <Celula
+        <Metrica
           valor={dinheiroCurto(resumo.vencido)}
           rotulo={`vencido · ${resumo.qtdVencido} alunos`}
+          icone="alerta"
           cor="var(--vencido)"
         />
-        <Celula
+        <Metrica
           valor={dinheiroCurto(resumo.previsto)}
           rotulo={`previsto · ${resumo.total} alunos`}
+          icone="dinheiro"
           cor="var(--ink-2)"
         />
-      </div>
+      </FaixaDeMetricas>
 
       <div className="mb-6">
         <OndaDoMes
@@ -204,23 +208,5 @@ export function TelaFinanceiro() {
         </div>
       </Cartao>
     </>
-  );
-}
-
-function Celula({
-  valor,
-  rotulo,
-  cor,
-  destaque,
-}: {
-  valor: string;
-  rotulo: string;
-  cor?: string;
-  destaque?: boolean;
-}) {
-  return (
-    <div className="bg-surface px-4 py-4">
-      <Numero valor={valor} rotulo={rotulo} cor={cor} destaque={destaque} />
-    </div>
   );
 }

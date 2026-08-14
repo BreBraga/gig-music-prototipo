@@ -5,7 +5,7 @@ import { Botao, Cabecalho, Cartao } from "@/components/ui/primitivos";
 import { alunosDaTurma, PROFESSOR_DEMO } from "@/data/alunos";
 import { professorPorId, turmas } from "@/data/escola";
 import { materiais as materiaisBase, trilhas, videos } from "@/data/conteudo";
-import { dataCurta, primeiroNome } from "@/lib/formato";
+import { dataCurta } from "@/lib/formato";
 
 /*
   Materiais do professor.
@@ -58,7 +58,6 @@ export function TelaMateriais() {
       <Cabecalho
         etiqueta="Materiais"
         titulo="O que você publica para as suas turmas"
-        apoio={`${primeiroNome(professor.nome)}, o material entra na trilha dos alunos assim que você publica.`}
         acao={
           <Botao variante="principal" onClick={() => setPublicando((p) => !p)}>
             {publicando ? "Fechar" : "Publicar material"}
@@ -209,4 +208,4 @@ export function TelaMateriais() {
 }
 
 const campo =
-  "rounded-sm border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";
+  "rounded-controle border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";

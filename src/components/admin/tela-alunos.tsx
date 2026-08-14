@@ -69,7 +69,6 @@ export function TelaAlunos() {
       <Cabecalho
         etiqueta="Alunos"
         titulo={`${todos.length} alunos matriculados`}
-        apoio="Cadastro, turma, professor e situação financeira de cada um — sem planilha paralela."
         acao={
           <Botao
             variante="principal"

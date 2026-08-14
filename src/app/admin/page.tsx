@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Cabecalho, Cartao, Numero, SeloPresenca } from "@/components/ui/primitivos";
+import { Cabecalho, Cartao, FaixaDeMetricas, Metrica, SeloPresenca } from "@/components/ui/primitivos";
 import { PainelDeReposicoes } from "@/components/admin/painel-de-reposicoes";
 import { alunoPorId, alunosDaTurma } from "@/data/alunos";
 import { aulasDeHoje, faltasDeHoje, turmasDeHoje } from "@/data/aulas";
@@ -35,29 +35,32 @@ export default function PainelDoDia() {
       <Cabecalho
         etiqueta="Painel"
         titulo={capitalizar(dataLonga(HOJE))}
-        apoio="Tudo o que a escola precisa que você olhe hoje, num lugar só."
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-4">
-        {[
-          { valor: String(turmasDeHoje.length), rotulo: "aulas hoje" },
-          { valor: String(totalAlunosHoje), rotulo: "alunos esperados" },
-          {
-            valor: String(faltasDeHoje.length),
-            rotulo: "faltas a repor",
-            cor: faltasDeHoje.length ? "var(--vencido)" : undefined,
-          },
-          {
-            valor: dinheiroCurto(resumo.vencido),
-            rotulo: `vencido · ${resumo.qtdVencido} alunos`,
-            cor: resumo.vencido ? "var(--vencido)" : undefined,
-          },
-        ].map((n) => (
-          <div key={n.rotulo} className="bg-surface px-4 py-4">
-            <Numero valor={n.valor} rotulo={n.rotulo} cor={n.cor} />
-          </div>
-        ))}
-      </div>
+      <FaixaDeMetricas>
+        <Metrica
+          valor={String(turmasDeHoje.length)}
+          rotulo="aulas hoje"
+          icone="calendario"
+        />
+        <Metrica
+          valor={String(totalAlunosHoje)}
+          rotulo="alunos esperados"
+          icone="alunos"
+        />
+        <Metrica
+          valor={String(faltasDeHoje.length)}
+          rotulo="faltas a repor"
+          icone="alerta"
+          cor={faltasDeHoje.length ? "var(--vencido)" : undefined}
+        />
+        <Metrica
+          valor={dinheiroCurto(resumo.vencido)}
+          rotulo={`vencido · ${resumo.qtdVencido} alunos`}
+          icone="dinheiro"
+          cor={resumo.vencido ? "var(--vencido)" : undefined}
+        />
+      </FaixaDeMetricas>
 
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <Cartao

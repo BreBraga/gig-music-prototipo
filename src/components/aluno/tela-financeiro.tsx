@@ -44,7 +44,6 @@ export function TelaFinanceiroDoAluno() {
       <Cabecalho
         etiqueta="Financeiro"
         titulo="Suas mensalidades"
-        apoio="O pagamento é confirmado pelo banco na hora. Não precisa mandar comprovante para a escola."
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">

@@ -19,7 +19,6 @@ export function TelaAvisos() {
       <Cabecalho
         etiqueta="Avisos"
         titulo="Recados da escola"
-        apoio="Tudo o que a GigMusic publicou, em ordem. Aqui não se perde entre outras conversas."
       />
 
       {ordenados.length === 0 ? (

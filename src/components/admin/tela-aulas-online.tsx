@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Botao, Cabecalho, Cartao, Numero } from "@/components/ui/primitivos";
+import { Botao, Cabecalho, Cartao, FaixaDeMetricas, Metrica } from "@/components/ui/primitivos";
 import {
   materiaisDaTrilha,
   trilhas,
@@ -35,7 +35,6 @@ export function TelaAulasOnline() {
       <Cabecalho
         etiqueta="Aulas online"
         titulo="Biblioteca de vídeos e materiais"
-        apoio="As gravadas, organizadas em trilhas. Cada aluno vê a trilha do seu instrumento e nível."
         acao={
           <Botao variante="principal" onClick={() => setPublicando((p) => !p)}>
             {publicando ? "Fechar" : "Publicar vídeo"}
@@ -43,24 +42,12 @@ export function TelaAulasOnline() {
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-4">
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={String(videos.length)} rotulo="vídeos publicados" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={String(trilhas.length)} rotulo="trilhas" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero valor={`${horas}h${totalMinutos % 60}`} rotulo="de conteúdo" />
-        </div>
-        <div className="bg-surface px-4 py-4">
-          <Numero
-            valor={String(alunos.length)}
-            rotulo="alunos com acesso"
-            cor="var(--amber)"
-          />
-        </div>
-      </div>
+      <FaixaDeMetricas>
+        <Metrica valor={String(videos.length)} rotulo="vídeos publicados" icone="video" />
+        <Metrica valor={String(trilhas.length)} rotulo="trilhas" icone="trilha" />
+        <Metrica valor={`${horas}h${totalMinutos % 60}`} rotulo="de conteúdo" icone="relogio" />
+        <Metrica valor={String(alunos.length)} rotulo="alunos com acesso" icone="alunos" cor="var(--amber)" />
+      </FaixaDeMetricas>
 
       {publicando && (
         <div className="mb-6">
@@ -285,4 +272,4 @@ function FormularioDePublicacao({
 }
 
 const estiloCampo =
-  "rounded-sm border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";
+  "rounded-controle border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";

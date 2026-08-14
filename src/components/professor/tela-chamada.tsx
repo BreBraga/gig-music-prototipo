@@ -8,9 +8,9 @@ import {
   alunosDoProfessor,
 } from "@/data/alunos";
 import { aulaPorTurma, turmasDeHoje } from "@/data/aulas";
-import { HOJE, professorPorId, salaPorId, turmaPorId } from "@/data/escola";
+import { professorPorId, salaPorId, turmaPorId } from "@/data/escola";
 import type { StatusPresenca } from "@/lib/tipos";
-import { dataLonga, iniciais, primeiroNome } from "@/lib/formato";
+import { iniciais, primeiroNome } from "@/lib/formato";
 
 /*
   A chamada — o que o professor abre todo dia.
@@ -54,7 +54,6 @@ export function TelaChamada() {
       <Cabecalho
         etiqueta="Chamada"
         titulo={`Suas aulas de hoje, ${primeiroNome(professor.nome)}`}
-        apoio={`${capitalizar(dataLonga(HOJE))} · ${minhasTurmas.length} aulas · a falta marcada aqui vira reposição na secretaria`}
       />
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -206,8 +205,4 @@ function BotaoChamada({
       {children}
     </button>
   );
-}
-
-function capitalizar(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }
