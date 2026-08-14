@@ -36,6 +36,7 @@ export function Anel({
   cor = "var(--amber)",
   tamanho = 92,
   espessura = 9,
+  comoProgresso = false,
 }: {
   fracao?: number;
   fatias?: FatiaDoAnel[];
@@ -44,6 +45,10 @@ export function Anel({
   cor?: string;
   tamanho?: number;
   espessura?: number;
+  /** Marca a rosca como indicador de progresso para o leitor de tela.
+      Só faz sentido com `fracao`; uma rosca de várias fatias não é um
+      progresso, é uma repartição. */
+  comoProgresso?: boolean;
 }) {
   const raio = 21 - espessura / 2;
   const lista: FatiaDoAnel[] =
@@ -67,8 +72,11 @@ export function Anel({
       width={tamanho}
       height={tamanho}
       viewBox="0 0 42 42"
-      role="img"
+      role={comoProgresso ? "progressbar" : "img"}
       aria-label={rodape ? `${centro} — ${rodape}` : centro}
+      aria-valuenow={comoProgresso ? Math.round((fracao ?? 0) * 100) : undefined}
+      aria-valuemin={comoProgresso ? 0 : undefined}
+      aria-valuemax={comoProgresso ? 100 : undefined}
     >
       <circle
         cx="21"

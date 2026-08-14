@@ -77,15 +77,16 @@ export function TelaTrilha() {
               centro={`${progresso}%`}
               rodape="da trilha"
               tamanho={88}
+              comoProgresso
             />
             <div className="min-w-0">
               <p className="text-[0.9375rem] text-ink">
-                {proximo ? proximo.titulo : "Trilha concluída"}
+                {proximo ? proximo.titulo : `${videos.length} vídeos`}
               </p>
               <p className="etiqueta mt-1">
                 {proximo
                   ? `próximo · ${proximo.duracao} min`
-                  : `${videos.length} vídeos assistidos`}
+                  : "tudo assistido"}
               </p>
             </div>
           </div>
