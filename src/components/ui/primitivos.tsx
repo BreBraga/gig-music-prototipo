@@ -158,12 +158,19 @@ const PRESENCA: Record<StatusPresenca, { rotulo: string; cor: string; fundo: str
   pendente: { rotulo: "a marcar", cor: "var(--ink-3)", fundo: "var(--aguardando-dim)" },
 };
 
-/** A cor de cada estado de presença, para os gráficos. */
+/*
+  A cor de cada estado de presença, para os gráficos.
+
+  `pendente` usa o mesmo neutro do selo "a marcar". A primeira versão usava
+  --surface-3, que é a cor de elevação de superfície: sobre o cartão o
+  quadrado sumia, e uma aula que ainda vai acontecer virava um buraco na
+  fita em vez de um quadrado apagado.
+*/
 export const COR_DA_PRESENCA: Record<StatusPresenca, string> = {
   presente: "var(--pago)",
   falta: "var(--vencido)",
   reposicao: "var(--amber)",
-  pendente: "var(--surface-3)",
+  pendente: "var(--aguardando)",
 };
 
 /** A cor de cada estado de cobrança, para os gráficos. */
