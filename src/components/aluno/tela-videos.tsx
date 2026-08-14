@@ -62,13 +62,13 @@ export function TelaVideos() {
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar por título"
           aria-label="Buscar vídeo por título"
-          className="w-56 rounded-sm border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3"
+          className="w-56 rounded-controle border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3"
         />
         <button
           type="button"
           onClick={() => setSoMinhas((v) => !v)}
           aria-pressed={soMinhas}
-          className="rounded-sm border px-2.5 py-1.5 text-[0.8125rem] font-medium transition-colors"
+          className="rounded-controle border px-2.5 py-1.5 text-[0.8125rem] font-medium transition-colors"
           style={{
             borderColor: soMinhas ? "var(--amber)" : "var(--line)",
             color: soMinhas ? "var(--amber)" : "var(--ink-3)",
@@ -94,8 +94,22 @@ export function TelaVideos() {
               key={t.id}
               titulo={t.nome}
               acessorio={
-                <span className="etiqueta">
-                  {t.id === trilha.id ? "sua trilha" : `${t.nivel}`}
+                <span className="flex items-center gap-2.5">
+                  <span className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-3">
+                    <span
+                      className="block h-full rounded-full bg-pago"
+                      style={{
+                        width: `${
+                          (lista.filter((v) => v.assistido).length /
+                            lista.length) *
+                          100
+                        }%`,
+                      }}
+                    />
+                  </span>
+                  <span className="etiqueta">
+                    {t.id === trilha.id ? "sua trilha" : t.nivel}
+                  </span>
                 </span>
               }
               className={t.id === trilha.id ? "border-amber-dim" : undefined}

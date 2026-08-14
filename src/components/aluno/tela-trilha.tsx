@@ -6,6 +6,7 @@ import { Cabecalho, Cartao, FaixaDeMetricas, Metrica } from "@/components/ui/pri
 import { contextoDoAluno, PROXIMAS_AULAS } from "./contexto";
 import { materiaisDaTrilha, videosDaTrilha } from "@/data/conteudo";
 import { dataLonga, dinheiro, primeiroNome } from "@/lib/formato";
+import { Anel } from "@/components/ui/graficos";
 
 /*
   A trilha é a casa do aluno.
@@ -39,7 +40,7 @@ export function TelaTrilha() {
       {cobranca.status === "vencido" && (
         <Link
           href="/aluno/financeiro"
-          className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-line bg-surface px-4 py-3 transition-colors hover:border-vencido"
+          className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-cartao border border-line-soft bg-surface shadow-cartao px-4 py-3 transition-colors hover:border-vencido"
           style={{ borderLeft: "3px solid var(--vencido)" }}
         >
           <span className="text-[0.875rem] text-ink">
@@ -70,19 +71,22 @@ export function TelaTrilha() {
             </span>
           }
         >
-          <div className="border-b border-line px-4 py-3">
-            <div
-              className="h-1.5 w-full overflow-hidden rounded-full bg-surface-3"
-              role="progressbar"
-              aria-valuenow={progresso}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="Progresso na trilha"
-            >
-              <div
-                className="h-full bg-amber transition-[width] duration-500"
-                style={{ width: `${progresso}%` }}
-              />
+          <div className="flex items-center gap-4 border-b border-line-soft px-4 py-4">
+            <Anel
+              fracao={progresso / 100}
+              centro={`${progresso}%`}
+              rodape="da trilha"
+              tamanho={88}
+            />
+            <div className="min-w-0">
+              <p className="text-[0.9375rem] text-ink">
+                {proximo ? proximo.titulo : "Trilha concluída"}
+              </p>
+              <p className="etiqueta mt-1">
+                {proximo
+                  ? `próximo · ${proximo.duracao} min`
+                  : `${videos.length} vídeos assistidos`}
+              </p>
             </div>
           </div>
 
@@ -136,7 +140,7 @@ export function TelaTrilha() {
                       <button
                         type="button"
                         onClick={() => setAssistidos((a) => [...a, v.id])}
-                        className="rounded-sm border border-line bg-surface-2 px-2 py-1 text-[0.75rem] font-medium text-ink-2 transition-colors hover:border-amber hover:text-amber"
+                        className="rounded-controle border border-line bg-surface-2 px-2 py-1 text-[0.75rem] font-medium text-ink-2 transition-colors hover:border-amber hover:text-amber"
                       >
                         assistir
                       </button>
