@@ -5,10 +5,12 @@ import {
   Botao,
   Cabecalho,
   Cartao,
+  COR_DA_PRESENCA,
   FaixaDeMetricas,
   Metrica,
   SeloPresenca,
 } from "@/components/ui/primitivos";
+import { FitaDePresenca, type QuadradoDaFita } from "@/components/ui/graficos";
 import { contextoDoAluno, PROXIMAS_AULAS } from "./contexto";
 import { presencaDoAluno, resumoDePresenca } from "@/data/historico";
 import { dataCurta, dataLonga, primeiroNome } from "@/lib/formato";
@@ -26,6 +28,17 @@ export function TelaPresenca() {
   const [avisadas, setAvisadas] = useState<string[]>([]);
 
   const resumo = resumoDePresenca();
+
+  /* A frequência inteira numa fita: um quadrado por aula, do mais
+     antigo ao mais recente. Duas manchas vermelhas seguidas de âmbar
+     contam a história da reposição sem precisar escrevê-la. */
+  const fita: QuadradoDaFita[] = [...presencaDoAluno]
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .map((r) => ({
+      chave: `${r.data}-${r.status}`,
+      cor: COR_DA_PRESENCA[r.status],
+      titulo: `${dataCurta(r.data)} · ${r.status}`,
+    }));
 
   return (
     <>
@@ -45,6 +58,17 @@ export function TelaPresenca() {
         />
         <Metrica valor={String(resumo.reposicoes)} rotulo="reposições feitas" icone="relogio" cor="var(--amber)" />
       </FaixaDeMetricas>
+
+      <div className="mb-6">
+        <Cartao
+          titulo="Sua frequência"
+          acessorio={<span className="etiqueta">{resumo.total} aulas</span>}
+        >
+          <div className="px-4 py-4">
+            <FitaDePresenca registros={fita} />
+          </div>
+        </Cartao>
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
         <Cartao className="self-start" titulo="Avisar falta">
@@ -83,9 +107,9 @@ export function TelaPresenca() {
             })}
           </ul>
           {avisadas.length > 0 && (
-            <p className="border-t border-line-soft px-4 py-3 text-[0.8125rem] text-ink-2">
-              A escola e {primeiroNome(professor.nome)} foram avisados. Você
-              receberá os horários livres para escolher a reposição.
+            <p className="flex items-center gap-2 border-t border-line-soft px-4 py-3 text-[0.8125rem] text-amber">
+              <span aria-hidden className="block size-1.5 rounded-full bg-amber" />
+              Escola e professor avisados · reposição a agendar
             </p>
           )}
         </Cartao>

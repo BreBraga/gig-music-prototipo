@@ -41,7 +41,7 @@ export function TelaLogin() {
           e.preventDefault();
           router.push("/aluno/trilha");
         }}
-        className="flex w-full flex-col gap-4 rounded-sm border border-line bg-surface p-5"
+        className="flex w-full flex-col gap-4 rounded-cartao border border-line-soft bg-surface p-5 shadow-cartao"
       >
         <label className="flex flex-col gap-1.5">
           <span className="etiqueta">E-mail</span>
@@ -82,24 +82,13 @@ export function TelaLogin() {
           onClick={() => setEsqueci(true)}
           className="self-center text-[0.8125rem] text-ink-3 underline underline-offset-2 hover:text-ink-2"
         >
-          Esqueci minha senha
+          {esqueci ? "Link enviado" : "Esqueci minha senha"}
         </button>
-
-        {esqueci && (
-          <p className="rounded-sm border border-line-soft bg-surface-2 px-3 py-2 text-[0.8125rem] text-ink-2">
-            Se esse e-mail estiver cadastrado, o link de troca de senha chega em
-            alguns minutos.
-          </p>
-        )}
       </form>
 
       <div className="mt-8 flex flex-col items-center gap-3">
         <Onda largura="3rem" altura={12} opacidade={0.5} />
-        <p className="max-w-[34ch] text-center text-[0.8125rem] leading-relaxed text-ink-3">
-          No celular, use o menu do navegador e escolha{" "}
-          <span className="text-ink-2">adicionar à tela inicial</span>. A
-          plataforma passa a abrir como aplicativo, com ícone próprio.
-        </p>
+        <p className="etiqueta">instalável na tela inicial</p>
       </div>
     </div>
   );
