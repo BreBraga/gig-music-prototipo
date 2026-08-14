@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Botao,
   Cabecalho,
@@ -219,14 +220,18 @@ export function TelaFinanceiro() {
                 return (
                   <tr
                     key={c.id}
+                    id={c.alunoId}
                     onMouseEnter={() => setSelecionado(c.alunoId)}
                     onMouseLeave={() => setSelecionado(null)}
-                    className={`border-b border-line-soft transition-colors last:border-b-0 ${
+                    className={`scroll-mt-32 border-b border-line-soft transition-colors last:border-b-0 ${
                       ativo ? "bg-surface-2" : ""
                     }`}
                   >
                     <td className="px-4 py-2.5">
-                      <span className="flex items-center gap-2.5">
+                      <Link
+                        href={`/admin/alunos?q=${encodeURIComponent(aluno.nome)}`}
+                        className="flex items-center gap-2.5 hover:text-amber"
+                      >
                         <span
                           aria-hidden
                           className="tabular flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-3 font-[family-name:var(--font-display)] text-[0.625rem] font-semibold tracking-wide text-ink-3"
@@ -236,7 +241,7 @@ export function TelaFinanceiro() {
                         <span className="text-[0.875rem] text-ink">
                           {aluno.nome}
                         </span>
-                      </span>
+                      </Link>
                     </td>
                     <td className="px-4 py-2.5 text-[0.8125rem] text-ink-3">
                       {aluno.instrumento} · {aluno.nivel}

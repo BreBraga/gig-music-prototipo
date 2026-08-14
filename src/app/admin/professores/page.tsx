@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Cabecalho, Cartao, Metrica } from "@/components/ui/primitivos";
 import { Barras, type ItemDeBarra } from "@/components/ui/graficos";
 import { alunosDoProfessor } from "@/data/alunos";
@@ -97,9 +98,10 @@ export default function Professores() {
                   {meusAlunos.map((a) => {
                     const c = cobrancaPorAluno.get(a.id);
                     return (
-                      <span
+                      <Link
                         key={a.id}
-                        className="flex items-center gap-1.5 text-[0.8125rem] text-ink-2"
+                        href={`/admin/alunos?q=${encodeURIComponent(a.nome)}`}
+                        className="flex items-center gap-1.5 text-[0.8125rem] text-ink-2 hover:text-amber"
                       >
                         <span
                           aria-hidden
@@ -114,7 +116,7 @@ export default function Professores() {
                           }}
                         />
                         {a.nome}
-                      </span>
+                      </Link>
                     );
                   })}
                 </div>

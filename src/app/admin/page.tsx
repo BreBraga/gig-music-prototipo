@@ -80,6 +80,7 @@ export default function PainelDoDia() {
           rotulo={`vencido · ${resumo.qtdVencido} alunos`}
           icone="dinheiro"
           cor={resumo.vencido ? "var(--vencido)" : undefined}
+          href="/admin/financeiro?status=vencido"
         />
       </FaixaDeMetricas>
 
@@ -111,41 +112,46 @@ export default function PainelDoDia() {
               );
 
               return (
-                <li key={aula.id} className="flex gap-4 px-4 py-3.5">
-                  <span className="tabular w-14 shrink-0 pt-0.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-amber">
-                    {aula.inicio}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[0.9375rem] font-medium text-ink">
-                      {turma.nome}
-                    </p>
-                    <p className="mt-0.5 text-[0.8125rem] text-ink-3">
-                      {professor.nome} · {sala.nome} ·{" "}
-                      {alunosDaTurma(turma.id).length} alunos
-                    </p>
-                    {(faltas.length > 0 || reposicoes.length > 0) && (
-                      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5">
-                        {faltas.map((f) => (
-                          <span
-                            key={f.alunoId}
-                            className="flex items-center gap-1.5 text-[0.8125rem] text-ink-2"
-                          >
-                            <SeloPresenca status="falta" />
-                            {alunoPorId.get(f.alunoId)?.nome}
-                          </span>
-                        ))}
-                        {reposicoes.map((r) => (
-                          <span
-                            key={r.alunoId}
-                            className="flex items-center gap-1.5 text-[0.8125rem] text-ink-2"
-                          >
-                            <SeloPresenca status="reposicao" />
-                            {alunoPorId.get(r.alunoId)?.nome}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                <li key={aula.id}>
+                  <Link
+                    href={`/admin/agenda?turma=${turma.id}`}
+                    className="flex gap-4 px-4 py-3.5 transition-colors hover:bg-surface-2"
+                  >
+                    <span className="tabular w-14 shrink-0 pt-0.5 font-[family-name:var(--font-mono)] text-[0.8125rem] text-amber">
+                      {aula.inicio}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[0.9375rem] font-medium text-ink">
+                        {turma.nome}
+                      </p>
+                      <p className="mt-0.5 text-[0.8125rem] text-ink-3">
+                        {professor.nome} · {sala.nome} ·{" "}
+                        {alunosDaTurma(turma.id).length} alunos
+                      </p>
+                      {(faltas.length > 0 || reposicoes.length > 0) && (
+                        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5">
+                          {faltas.map((f) => (
+                            <span
+                              key={f.alunoId}
+                              className="flex items-center gap-1.5 text-[0.8125rem] text-ink-2"
+                            >
+                              <SeloPresenca status="falta" />
+                              {alunoPorId.get(f.alunoId)?.nome}
+                            </span>
+                          ))}
+                          {reposicoes.map((r) => (
+                            <span
+                              key={r.alunoId}
+                              className="flex items-center gap-1.5 text-[0.8125rem] text-ink-2"
+                            >
+                              <SeloPresenca status="reposicao" />
+                              {alunoPorId.get(r.alunoId)?.nome}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </Link>
                 </li>
               );
             })}
@@ -171,21 +177,23 @@ export default function PainelDoDia() {
                 const aluno = alunoPorId.get(c.alunoId)!;
                 const atraso = -diasEntre(HOJE, c.vencimento);
                 return (
-                  <li
-                    key={c.id}
-                    className="flex items-baseline justify-between gap-3 px-4 py-2.5"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-[0.875rem] text-ink">
-                        {aluno.nome}
-                      </p>
-                      <p className="etiqueta mt-0.5">
-                        venceu {dataCurta(c.vencimento)} · {atraso}d
-                      </p>
-                    </div>
-                    <span className="tabular shrink-0 font-[family-name:var(--font-mono)] text-[0.8125rem] text-vencido">
-                      {dinheiroCurto(c.valor)}
-                    </span>
+                  <li key={c.id}>
+                    <Link
+                      href={`/admin/financeiro?status=vencido#${c.alunoId}`}
+                      className="flex items-baseline justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-surface-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-[0.875rem] text-ink">
+                          {aluno.nome}
+                        </p>
+                        <p className="etiqueta mt-0.5">
+                          venceu {dataCurta(c.vencimento)} · {atraso}d
+                        </p>
+                      </div>
+                      <span className="tabular shrink-0 font-[family-name:var(--font-mono)] text-[0.8125rem] text-vencido">
+                        {dinheiroCurto(c.valor)}
+                      </span>
+                    </Link>
                   </li>
                 );
               })}
