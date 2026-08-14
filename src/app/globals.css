@@ -143,15 +143,20 @@ body {
 
 /* ---------- a etiqueta da casa: caixa alta, entreletra larga ---------- */
 /* Ecoa o "G I G  M U S I C" do logo. É o único lugar onde Archivo aparece
-   em texto pequeno. */
+   em texto pequeno. Precisa viver em @layer components: sem camada, a regra
+   fica "não-camada" e vence qualquer utilitário do Tailwind combinado com
+   ela, não importa a especificidade — "etiqueta text-amber" renderizaria
+   cinza, com o âmbar silenciosamente engolido pelo --ink-3 daqui. */
 
-.etiqueta {
-  font-family: var(--font-display);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+@layer components {
+  .etiqueta {
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
 }
 
 /* ---------- foco visível, sempre ---------- */
@@ -193,8 +198,10 @@ body {
 
 /* ---------- números ---------- */
 
-.tabular {
-  font-variant-numeric: tabular-nums;
+@layer components {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
