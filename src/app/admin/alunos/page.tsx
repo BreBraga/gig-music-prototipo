@@ -1,5 +1,10 @@
+import { Suspense } from "react";
 import { TelaAlunos } from "@/components/admin/tela-alunos";
 
 export default function Alunos() {
-  return <TelaAlunos />;
+  return (
+    <Suspense>
+      <TelaAlunos />
+    </Suspense>
+  );
 }

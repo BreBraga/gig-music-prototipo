@@ -16,6 +16,7 @@ import { alunoPorId } from "@/data/alunos";
 import { cobrancas, resumoFinanceiro } from "@/data/financeiro";
 import { COMPETENCIA, HOJE } from "@/data/escola";
 import type { StatusCobranca } from "@/lib/tipos";
+import { useFiltro } from "@/lib/use-filtro";
 import {
   competenciaLonga,
   dataCurta,
@@ -36,7 +37,8 @@ const FILTROS: { id: Filtro; rotulo: string }[] = [
 const diaDeHoje = Number(HOJE.split("-")[2]);
 
 export function TelaFinanceiro() {
-  const [filtro, setFiltro] = useState<Filtro>("todos");
+  const { valor, definir } = useFiltro();
+  const filtro = valor("status") as Filtro;
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [emissao, setEmissao] = useState<"parado" | "emitindo" | "feito">(
     "parado",
@@ -182,7 +184,7 @@ export function TelaFinanceiro() {
               <button
                 key={f.id}
                 type="button"
-                onClick={() => setFiltro(f.id)}
+                onClick={() => definir("status", f.id)}
                 aria-pressed={filtro === f.id}
                 className={`rounded-sm px-2 py-1 text-[0.75rem] font-medium transition-colors ${
                   filtro === f.id

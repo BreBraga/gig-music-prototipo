@@ -1,5 +1,10 @@
+import { Suspense } from "react";
 import { TelaVideos } from "@/components/aluno/tela-videos";
 
 export default function Pagina() {
-  return <TelaVideos />;
+  return (
+    <Suspense>
+      <TelaVideos />
+    </Suspense>
+  );
 }

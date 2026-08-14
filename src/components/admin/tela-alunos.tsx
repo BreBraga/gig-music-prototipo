@@ -9,6 +9,7 @@ import {
   SeloCobranca,
 } from "@/components/ui/primitivos";
 import { Anel, Barras, type FatiaDoAnel, type ItemDeBarra } from "@/components/ui/graficos";
+import { BarraDeFiltro } from "@/components/ui/barra-de-filtro";
 import { alunos as alunosBase, valorDoDesconto } from "@/data/alunos";
 import { cobrancaPorAluno } from "@/data/financeiro";
 import {
@@ -18,6 +19,7 @@ import {
   turmas,
 } from "@/data/escola";
 import type { Aluno, Desconto, MotivoDesconto, Nivel } from "@/lib/tipos";
+import { useFiltro } from "@/lib/use-filtro";
 import {
   dataCurta,
   dinheiro,
@@ -38,9 +40,10 @@ type Situacao = "todos" | "pago" | "aguardando" | "vencido";
 
 export function TelaAlunos() {
   const [novos, setNovos] = useState<Aluno[]>([]);
-  const [busca, setBusca] = useState("");
-  const [instrumento, setInstrumento] = useState("todos");
-  const [situacao, setSituacao] = useState<Situacao>("todos");
+  const { valor, definir } = useFiltro();
+  const busca = valor("q", "");
+  const instrumento = valor("instrumento");
+  const situacao = valor("situacao") as Situacao;
   const [matriculando, setMatriculando] = useState(false);
   const [selecionado, setSelecionado] = useState<string | null>(null);
 
@@ -155,40 +158,37 @@ export function TelaAlunos() {
       <Cartao
         titulo={`${lista.length} na lista`}
         acessorio={
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="search"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              placeholder="Buscar por nome"
-              aria-label="Buscar aluno por nome"
-              className="w-40 rounded-sm border border-line bg-surface-2 px-2 py-1 text-[0.8125rem] text-ink placeholder:text-ink-3"
-            />
-            <select
-              value={instrumento}
-              onChange={(e) => setInstrumento(e.target.value)}
-              aria-label="Filtrar por instrumento"
-              className="rounded-sm border border-line bg-surface-2 px-2 py-1 text-[0.8125rem] text-ink-2"
-            >
-              <option value="todos">Todo instrumento</option>
-              {instrumentos.map((i) => (
-                <option key={i} value={i}>
-                  {i}
-                </option>
-              ))}
-            </select>
-            <select
-              value={situacao}
-              onChange={(e) => setSituacao(e.target.value as Situacao)}
-              aria-label="Filtrar por situação financeira"
-              className="rounded-sm border border-line bg-surface-2 px-2 py-1 text-[0.8125rem] text-ink-2"
-            >
-              <option value="todos">Toda situação</option>
-              <option value="pago">Pagos</option>
-              <option value="aguardando">Aguardando</option>
-              <option value="vencido">Vencidos</option>
-            </select>
-          </div>
+          <BarraDeFiltro
+            busca={{
+              valor: busca,
+              onMudar: (v) => definir("q", v, ""),
+              rotulo: "Buscar por nome",
+            }}
+            opcoes={[
+              {
+                chave: "instrumento",
+                rotulo: "Filtrar por instrumento",
+                valor: instrumento,
+                onMudar: (v) => definir("instrumento", v),
+                itens: [
+                  { valor: "todos", rotulo: "Todo instrumento" },
+                  ...instrumentos.map((i) => ({ valor: i, rotulo: i })),
+                ],
+              },
+              {
+                chave: "situacao",
+                rotulo: "Filtrar por situação financeira",
+                valor: situacao,
+                onMudar: (v) => definir("situacao", v),
+                itens: [
+                  { valor: "todos", rotulo: "Toda situação" },
+                  { valor: "pago", rotulo: "Pagos" },
+                  { valor: "aguardando", rotulo: "Aguardando" },
+                  { valor: "vencido", rotulo: "Vencidos" },
+                ],
+              },
+            ]}
+          />
         }
       >
         {lista.length === 0 ? (

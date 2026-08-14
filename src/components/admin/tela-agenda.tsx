@@ -12,6 +12,7 @@ import {
   turmas as turmasBase,
 } from "@/data/escola";
 import type { DiaSemana, Turma } from "@/lib/tipos";
+import { useFiltro } from "@/lib/use-filtro";
 import { primeiroNome } from "@/lib/formato";
 
 /*
@@ -60,7 +61,8 @@ export function TelaAgenda() {
 
   const turmas = useMemo(() => [...turmasBase, ...novas], [novas]);
 
-  const [diaVisivel, setDiaVisivel] = useState<DiaSemana>("qua");
+  const { valor, definir } = useFiltro();
+  const diaVisivel = valor("dia", "qua") as DiaSemana;
 
   /* A promessa de "não deixa marcar duas aulas na mesma sala" fica mais
      clara vendo as três salas lado a lado do que lendo a frase. */
@@ -118,7 +120,7 @@ export function TelaAgenda() {
                 <button
                   key={d.id}
                   type="button"
-                  onClick={() => setDiaVisivel(d.id)}
+                  onClick={() => definir("dia", d.id, "qua")}
                   aria-pressed={diaVisivel === d.id}
                   className={`rounded-selo px-2 py-1 text-[0.75rem] font-medium transition-colors ${
                     diaVisivel === d.id

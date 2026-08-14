@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Cabecalho, Cartao } from "@/components/ui/primitivos";
+import { BarraDeFiltro } from "@/components/ui/barra-de-filtro";
 import { contextoDoAluno } from "./contexto";
 import { trilhas, videos } from "@/data/conteudo";
+import { useFiltro } from "@/lib/use-filtro";
 import { dataCurta } from "@/lib/formato";
 
 /*
@@ -17,8 +19,9 @@ import { dataCurta } from "@/lib/formato";
 
 export function TelaVideos() {
   const { aluno, trilha } = contextoDoAluno();
-  const [busca, setBusca] = useState("");
-  const [soMinhas, setSoMinhas] = useState(false);
+  const { valor, definir } = useFiltro();
+  const busca = valor("q", "");
+  const soMinhas = valor("trilha", "todas") === "minhas";
 
   const minhas = useMemo(
     () => trilhas.filter((t) => t.instrumento === aluno.instrumento),
@@ -56,26 +59,28 @@ export function TelaVideos() {
       />
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <input
-          type="search"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar por título"
-          aria-label="Buscar vídeo por título"
-          className="w-56 rounded-controle border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3"
-        />
-        <button
-          type="button"
-          onClick={() => setSoMinhas((v) => !v)}
-          aria-pressed={soMinhas}
-          className="rounded-controle border px-2.5 py-1.5 text-[0.8125rem] font-medium transition-colors"
-          style={{
-            borderColor: soMinhas ? "var(--amber)" : "var(--line)",
-            color: soMinhas ? "var(--amber)" : "var(--ink-3)",
+        <BarraDeFiltro
+          busca={{
+            valor: busca,
+            onMudar: (v) => definir("q", v, ""),
+            rotulo: "Buscar por título",
           }}
-        >
-          Só {aluno.instrumento.toLowerCase()} ({minhas.length})
-        </button>
+          opcoes={[
+            {
+              chave: "trilha",
+              rotulo: "Filtrar por trilha",
+              valor: soMinhas ? "minhas" : "todas",
+              onMudar: (v) => definir("trilha", v, "todas"),
+              itens: [
+                { valor: "todas", rotulo: "Todas as trilhas" },
+                {
+                  valor: "minhas",
+                  rotulo: `Só ${aluno.instrumento.toLowerCase()} (${minhas.length})`,
+                },
+              ],
+            },
+          ]}
+        />
         <span className="etiqueta ml-auto">
           {encontrados} {encontrados === 1 ? "vídeo" : "vídeos"}
         </span>
