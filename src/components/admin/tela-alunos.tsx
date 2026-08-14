@@ -162,7 +162,8 @@ export function TelaAlunos() {
             busca={{
               valor: busca,
               onMudar: (v) => definir("q", v, ""),
-              rotulo: "Buscar por nome",
+              rotulo: "Buscar aluno por nome",
+              dica: "Buscar por nome",
             }}
             opcoes={[
               {

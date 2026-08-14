@@ -63,7 +63,8 @@ export function TelaVideos() {
           busca={{
             valor: busca,
             onMudar: (v) => definir("q", v, ""),
-            rotulo: "Buscar por título",
+            rotulo: "Buscar vídeo por título",
+            dica: "Buscar por título",
           }}
           opcoes={[
             {
