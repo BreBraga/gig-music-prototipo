@@ -142,16 +142,22 @@ export function TelaAlunos() {
       )}
 
       <div className="mb-6 grid gap-4 lg:grid-cols-[auto_1fr]">
-        <Cartao titulo="Situação da base">
-          <div className="flex items-center gap-4 px-4 py-4">
+        {/* O cartão estica para acompanhar o vizinho, que é mais alto.
+            `flex-1` no miolo faz o conteúdo ocupar essa altura e ficar
+            centrado, em vez de encostar no topo e deixar um vazio. */}
+        <Cartao titulo="Situação da base" className="flex flex-col">
+          <div className="flex flex-1 items-center justify-center gap-5 px-4 py-5">
             <Anel
               fatias={fatias}
               centro={String(situacaoDaBase.vencido)}
               rodape="vencidos"
               cor="var(--vencido)"
-              tamanho={92}
+              tamanho={104}
             />
-            <dl className="flex flex-col gap-1.5 text-[0.8125rem]">
+            {/* Grade de duas colunas: os números caem todos na mesma
+                vertical, em vez de correrem atrás de rótulos de larguras
+                diferentes. */}
+            <dl className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 text-[0.8125rem]">
               <Linha cor={COR_DA_COBRANCA.pago} rotulo="pagos" valor={situacaoDaBase.pago} />
               <Linha cor={COR_DA_COBRANCA.aguardando} rotulo="aguardando" valor={situacaoDaBase.aguardando} />
               <Linha cor={COR_DA_COBRANCA.vencido} rotulo="vencidos" valor={situacaoDaBase.vencido} />
@@ -895,8 +901,12 @@ function Linha({
   rotulo: string;
   valor: number;
 }) {
+  /* `dt` e `dd` soltos, sem `div` em volta: assim caem direto como
+     células da grade do `dl` e alinham entre si. Um `div` dentro de
+     `dl` também só pode conter `dt`/`dd`, e o ponto colorido não é
+     nenhum dos dois. */
   return (
-    <div className="flex items-center gap-2">
+    <>
       <dt className="flex items-center gap-2 text-ink-3">
         <span
           aria-hidden
@@ -905,9 +915,9 @@ function Linha({
         />
         {rotulo}
       </dt>
-      <dd className="tabular font-[family-name:var(--font-mono)] text-ink">
+      <dd className="tabular text-right font-[family-name:var(--font-mono)] text-ink">
         {valor}
       </dd>
-    </div>
+    </>
   );
 }

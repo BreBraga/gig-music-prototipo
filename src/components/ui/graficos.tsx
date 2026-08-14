@@ -104,10 +104,15 @@ export function Anel({
           />
         );
       })}
+      {/* `y` em SVG é a linha de base, não o meio do glifo: sem
+          `dominantBaseline` o número assenta acima do centro do anel.
+          Com rótulo embaixo, o par sobe um pouco para que o conjunto —
+          e não só o número — fique centrado no buraco. */}
       <text
         x="21"
-        y={rodape ? 21 : 23}
+        y={rodape ? 19.6 : 21}
         textAnchor="middle"
+        dominantBaseline="central"
         fontSize="9"
         fontWeight="600"
         fill="var(--ink)"
@@ -118,8 +123,9 @@ export function Anel({
       {rodape && (
         <text
           x="21"
-          y="27"
+          y="26.8"
           textAnchor="middle"
+          dominantBaseline="central"
           fontSize="3.6"
           letterSpacing="0.5"
           fill="var(--ink-3)"
