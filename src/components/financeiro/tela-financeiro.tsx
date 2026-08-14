@@ -5,10 +5,12 @@ import {
   Botao,
   Cabecalho,
   Cartao,
+  COR_DA_COBRANCA,
   FaixaDeMetricas,
   Metrica,
   SeloCobranca,
 } from "@/components/ui/primitivos";
+import { Anel, Barras, type FatiaDoAnel, type ItemDeBarra } from "@/components/ui/graficos";
 import { OndaDoMes } from "./onda-do-mes";
 import { alunoPorId } from "@/data/alunos";
 import { cobrancas, resumoFinanceiro } from "@/data/financeiro";
@@ -41,6 +43,39 @@ export function TelaFinanceiro() {
   );
 
   const resumo = resumoFinanceiro();
+
+  /* O que a frase dizia — "só leitura do que já aconteceu" — o anel
+     mostra: quanto do mês já entrou, e o que falta, repartido. */
+  const fatias: FatiaDoAnel[] = [
+    { chave: "pago", fracao: resumo.recebido / resumo.previsto, cor: COR_DA_COBRANCA.pago },
+    { chave: "aguardando", fracao: resumo.aguardando / resumo.previsto, cor: COR_DA_COBRANCA.aguardando },
+    { chave: "vencido", fracao: resumo.vencido / resumo.previsto, cor: COR_DA_COBRANCA.vencido },
+  ];
+
+  const barras: ItemDeBarra[] = [
+    {
+      rotulo: "Pago",
+      fracao: resumo.recebido / resumo.previsto,
+      cor: COR_DA_COBRANCA.pago,
+      valor: dinheiroCurto(resumo.recebido),
+    },
+    {
+      rotulo: "Aguardando",
+      fracao: resumo.aguardando / resumo.previsto,
+      cor: COR_DA_COBRANCA.aguardando,
+      valor: dinheiroCurto(resumo.aguardando),
+    },
+    {
+      rotulo: "Vencido",
+      fracao: resumo.vencido / resumo.previsto,
+      cor: COR_DA_COBRANCA.vencido,
+      valor: dinheiroCurto(resumo.vencido),
+    },
+  ];
+
+  const porcentagemRecebida = Math.round(
+    (resumo.recebido / resumo.previsto) * 100,
+  );
 
   const lista = useMemo(() => {
     const filtradas =
@@ -113,6 +148,22 @@ export function TelaFinanceiro() {
           cor="var(--ink-2)"
         />
       </FaixaDeMetricas>
+
+      <div className="mb-6">
+        <Cartao titulo={`Cobrança de ${competenciaLonga(COMPETENCIA)}`}>
+          <div className="flex flex-wrap items-center gap-6 px-4 py-4">
+            <Anel
+              fatias={fatias}
+              centro={`${porcentagemRecebida}%`}
+              rodape="recebido"
+              tamanho={104}
+            />
+            <div className="min-w-[16rem] flex-1">
+              <Barras itens={barras} />
+            </div>
+          </div>
+        </Cartao>
+      </div>
 
       <div className="mb-6">
         <OndaDoMes

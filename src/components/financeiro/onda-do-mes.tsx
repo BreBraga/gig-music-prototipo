@@ -64,12 +64,10 @@ export function OndaDoMes({
   );
 
   return (
-    <div className="rounded-sm border border-line bg-surface px-4 pt-4 pb-3">
+    <div className="rounded-cartao border border-line-soft bg-surface px-4 pt-4 pb-3 shadow-cartao">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="etiqueta">O mês, aluno por aluno</h2>
-        <p className="text-[0.75rem] text-ink-3">
-          altura: mensalidade · cor: situação · eixo: vencimento
-        </p>
+        <p className="etiqueta">altura: mensalidade · eixo: vencimento</p>
       </div>
 
       <div className="relative pt-5">
@@ -128,31 +126,6 @@ export function OndaDoMes({
           </span>
         ))}
       </div>
-
-      <Legenda />
-    </div>
-  );
-}
-
-function Legenda() {
-  const itens = [
-    { rotulo: "pago", cor: "var(--pago)" },
-    { rotulo: "aguardando", cor: "var(--aguardando)" },
-    { rotulo: "vencido", cor: "var(--vencido)" },
-  ];
-
-  return (
-    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-line-soft pt-2.5">
-      {itens.map((i) => (
-        <span key={i.rotulo} className="etiqueta flex items-center gap-1.5">
-          <span
-            aria-hidden
-            className="block h-2.5 w-1"
-            style={{ backgroundColor: i.cor }}
-          />
-          {i.rotulo}
-        </span>
-      ))}
     </div>
   );
 }
