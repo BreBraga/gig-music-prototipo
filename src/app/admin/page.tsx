@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Cabecalho, Cartao, FaixaDeMetricas, Metrica, SeloPresenca } from "@/components/ui/primitivos";
+import { LinhaDoTempo, type BlocoDeTempo } from "@/components/ui/graficos";
 import { PainelDeReposicoes } from "@/components/admin/painel-de-reposicoes";
 import { alunoPorId, alunosDaTurma } from "@/data/alunos";
 import { aulasDeHoje, faltasDeHoje, turmasDeHoje } from "@/data/aulas";
@@ -29,6 +30,26 @@ export default function PainelDoDia() {
     (t, turma) => t + alunosDaTurma(turma.id).length,
     0,
   );
+
+  /* O dia numa faixa só: a hora de cada aula vira posição, e a falta
+     pinta o bloco de vermelho. Substitui a frase que dizia que aqui
+     estava "tudo num lugar só". */
+  const blocosDoDia: BlocoDeTempo[] = aulasDeHoje.map((aula) => {
+    const turma = turmaPorId.get(aula.turmaId)!;
+    const faltas = aula.presencas.filter((p) => p.status === "falta").length;
+    return {
+      chave: aula.id,
+      de: aula.inicio,
+      ate: aula.fim,
+      cor: faltas ? "var(--vencido)" : "var(--amber)",
+      titulo: `${turma.nome} · ${aula.inicio} às ${aula.fim}${
+        faltas ? ` · ${faltas} falta${faltas > 1 ? "s" : ""}` : ""
+      }`,
+    };
+  });
+
+  const abre = turmasDeHoje[0]?.inicio ?? "14:00";
+  const fecha = turmasDeHoje.at(-1)?.fim ?? "20:00";
 
   return (
     <>
@@ -72,6 +93,13 @@ export default function PainelDoDia() {
             </span>
           }
         >
+          <div className="border-b border-line-soft px-4 pt-3">
+            <LinhaDoTempo
+              blocos={blocosDoDia}
+              inicio={abre}
+              fim={fecha}
+            />
+          </div>
           <ul className="divide-y divide-line-soft">
             {aulasDeHoje.map((aula) => {
               const turma = turmaPorId.get(aula.turmaId)!;
