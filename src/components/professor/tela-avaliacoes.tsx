@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Botao, Cabecalho, Cartao } from "@/components/ui/primitivos";
+import { Radar } from "@/components/ui/graficos";
 import { alunosDoProfessor, PROFESSOR_DEMO } from "@/data/alunos";
 import {
   avaliacoesIniciais,
@@ -119,18 +120,25 @@ export function TelaAvaliacoes() {
               </span>
             }
           >
-            <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-              <span
-                aria-hidden
-                className="tabular flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-3 font-[family-name:var(--font-display)] text-[0.75rem] font-semibold text-ink-3"
-              >
-                {iniciais(aluno.nome)}
-              </span>
-              <div>
-                <p className="tabular font-[family-name:var(--font-display)] text-[1.375rem] font-semibold leading-none text-ink">
-                  {mediaDe(avaliacao).toFixed(1)}
-                </p>
-                <p className="etiqueta mt-1">média das competências</p>
+            <div className="flex flex-wrap items-center gap-5 border-b border-line-soft px-4 py-4">
+              <Radar
+                eixos={[...COMPETENCIAS]}
+                valores={COMPETENCIAS.map((c) => avaliacao[c])}
+                tamanho={172}
+              />
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden
+                  className="tabular flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-3 font-[family-name:var(--font-display)] text-[0.75rem] font-semibold text-ink-3"
+                >
+                  {iniciais(aluno.nome)}
+                </span>
+                <div>
+                  <p className="tabular font-[family-name:var(--font-display)] text-[1.375rem] font-semibold leading-none text-ink">
+                    {mediaDe(avaliacao).toFixed(1)}
+                  </p>
+                  <p className="etiqueta mt-1">média das competências</p>
+                </div>
               </div>
             </div>
 
@@ -205,11 +213,14 @@ export function TelaAvaliacoes() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-4 py-3">
-              <p className="text-[0.8125rem] text-ink-3">
-                {salvo
-                  ? "Avaliação salva. O aluno e o responsável passam a ver."
-                  : "O aluno e o responsável veem a palavra, não o número."}
-              </p>
+              {salvo ? (
+                <p className="flex items-center gap-2 text-[0.8125rem] text-pago">
+                  <span aria-hidden className="block size-1.5 rounded-full bg-pago" />
+                  Visível para o aluno e o responsável
+                </p>
+              ) : (
+                <span />
+              )}
               <Botao variante="principal" onClick={() => setSalvo(true)}>
                 {salvo ? "Salvo" : "Salvar avaliação"}
               </Botao>
