@@ -35,7 +35,7 @@ export function Anel({
   rodape,
   cor = "var(--amber)",
   tamanho = 92,
-  espessura = 9,
+  espessura = 8,
   comoProgresso = false,
 }: {
   fracao?: number;
@@ -107,13 +107,22 @@ export function Anel({
       {/* `y` em SVG é a linha de base, não o meio do glifo: sem
           `dominantBaseline` o número assenta acima do centro do anel.
           Com rótulo embaixo, o par sobe um pouco para que o conjunto —
-          e não só o número — fique centrado no buraco. */}
+          e não só o número — fique centrado no buraco.
+
+          O rótulo é o que corre risco de encostar no traço: quanto mais
+          longe do centro, mais estreito é o buraco. A `${raio - espessura / 2}`
+          de raio interno, na altura dele sobra pouco mais de dez unidades
+          para cada lado — por isso o corpo pequeno e o entreletra curto. */}
       <text
         x="21"
-        y={rodape ? 19.6 : 21}
+        y={rodape ? 19.2 : 21}
         textAnchor="middle"
         dominantBaseline="central"
-        fontSize="9"
+        /* Três caracteres ("73%") já ocupam quase toda a largura do
+           buraco. A partir do quarto o corpo encolhe na mesma proporção,
+           para que "100%" ocupe o mesmo espaço que "73%" em vez de
+           transbordar por cima do traço. */
+        fontSize={centro.length > 3 ? (9 * 3) / centro.length : 9}
         fontWeight="600"
         fill="var(--ink)"
         style={{ fontVariantNumeric: "tabular-nums" }}
@@ -123,11 +132,11 @@ export function Anel({
       {rodape && (
         <text
           x="21"
-          y="26.8"
+          y="26.2"
           textAnchor="middle"
           dominantBaseline="central"
-          fontSize="3.6"
-          letterSpacing="0.5"
+          fontSize="3.4"
+          letterSpacing="0.3"
           fill="var(--ink-3)"
           style={{ textTransform: "uppercase" }}
         >
