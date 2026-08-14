@@ -5,8 +5,10 @@ import {
   Botao,
   Cabecalho,
   Cartao,
+  COR_DA_COBRANCA,
   SeloCobranca,
 } from "@/components/ui/primitivos";
+import { Anel, Barras, type FatiaDoAnel, type ItemDeBarra } from "@/components/ui/graficos";
 import { alunos as alunosBase, valorDoDesconto } from "@/data/alunos";
 import { cobrancaPorAluno } from "@/data/financeiro";
 import {
@@ -62,6 +64,38 @@ export function TelaAlunos() {
     });
   }, [todos, busca, instrumento, situacao]);
 
+  /* A frase dizia "situação financeira de cada um — sem planilha
+     paralela". O anel diz a mesma coisa sobre a base inteira, e a barra
+     mostra a distribuição por instrumento que a planilha nunca deu. */
+  const situacaoDaBase = useMemo(() => {
+    const conta = { pago: 0, aguardando: 0, vencido: 0 };
+    for (const a of todos) {
+      const status = cobrancaPorAluno.get(a.id)?.status ?? "aguardando";
+      conta[status] += 1;
+    }
+    return conta;
+  }, [todos]);
+
+  const fatias: FatiaDoAnel[] = [
+    { chave: "pago", fracao: situacaoDaBase.pago / todos.length, cor: COR_DA_COBRANCA.pago },
+    { chave: "aguardando", fracao: situacaoDaBase.aguardando / todos.length, cor: COR_DA_COBRANCA.aguardando },
+    { chave: "vencido", fracao: situacaoDaBase.vencido / todos.length, cor: COR_DA_COBRANCA.vencido },
+  ];
+
+  const porInstrumento = useMemo(() => {
+    const conta = new Map<string, number>();
+    for (const a of todos) conta.set(a.instrumento, (conta.get(a.instrumento) ?? 0) + 1);
+    const maior = Math.max(1, ...conta.values());
+    return [...conta.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([nome, quantos]): ItemDeBarra => ({
+        rotulo: nome,
+        fracao: quantos / maior,
+        cor: "var(--amber)",
+        valor: String(quantos),
+      }));
+  }, [todos]);
+
   const aberto = selecionado ? todos.find((a) => a.id === selecionado) : null;
 
   return (
@@ -92,6 +126,31 @@ export function TelaAlunos() {
           />
         </div>
       )}
+
+      <div className="mb-6 grid gap-4 lg:grid-cols-[auto_1fr]">
+        <Cartao titulo="Situação da base">
+          <div className="flex items-center gap-4 px-4 py-4">
+            <Anel
+              fatias={fatias}
+              centro={String(situacaoDaBase.vencido)}
+              rodape="vencidos"
+              cor="var(--vencido)"
+              tamanho={92}
+            />
+            <dl className="flex flex-col gap-1.5 text-[0.8125rem]">
+              <Linha cor={COR_DA_COBRANCA.pago} rotulo="pagos" valor={situacaoDaBase.pago} />
+              <Linha cor={COR_DA_COBRANCA.aguardando} rotulo="aguardando" valor={situacaoDaBase.aguardando} />
+              <Linha cor={COR_DA_COBRANCA.vencido} rotulo="vencidos" valor={situacaoDaBase.vencido} />
+            </dl>
+          </div>
+        </Cartao>
+
+        <Cartao titulo="Alunos por instrumento">
+          <div className="px-4 py-4">
+            <Barras itens={porInstrumento} />
+          </div>
+        </Cartao>
+      </div>
 
       <Cartao
         titulo={`${lista.length} na lista`}
@@ -755,3 +814,27 @@ function Interruptor({
 
 const campo =
   "rounded-sm border border-line bg-surface-2 px-2.5 py-1.5 text-[0.875rem] text-ink placeholder:text-ink-3";
+
+function Linha({
+  cor,
+  rotulo,
+  valor,
+}: {
+  cor: string;
+  rotulo: string;
+  valor: number;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <span
+        aria-hidden
+        className="block size-2 shrink-0 rounded-full"
+        style={{ backgroundColor: cor }}
+      />
+      <dt className="text-ink-3">{rotulo}</dt>
+      <dd className="tabular font-[family-name:var(--font-mono)] text-ink">
+        {valor}
+      </dd>
+    </div>
+  );
+}

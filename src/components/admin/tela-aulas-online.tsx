@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Botao, Cabecalho, Cartao, FaixaDeMetricas, Metrica } from "@/components/ui/primitivos";
+import { Barras, type ItemDeBarra } from "@/components/ui/graficos";
 import {
   materiaisDaTrilha,
   trilhas,
@@ -29,6 +30,21 @@ export function TelaAulasOnline() {
 
   const totalMinutos = videos.reduce((t, v) => t + v.duracao, 0);
   const horas = Math.floor(totalMinutos / 60);
+
+  /* Quanto de conteúdo cada trilha já tem, contra a mais recheada.
+     Mostra de relance qual instrumento está descoberto — que é a
+     pergunta real de quem administra a biblioteca. */
+  const porTrilha: ItemDeBarra[] = (() => {
+    const minutosDe = (id: string) =>
+      videos.filter((v) => v.trilhaId === id).reduce((t, v) => t + v.duracao, 0);
+    const maior = Math.max(1, ...trilhas.map((t) => minutosDe(t.id)));
+    return trilhas.map((t) => ({
+      rotulo: t.nome.split(" · ")[1] ?? t.nome,
+      fracao: minutosDe(t.id) / maior,
+      cor: "var(--amber)",
+      valor: `${minutosDe(t.id)} min`,
+    }));
+  })();
 
   return (
     <>
@@ -61,6 +77,14 @@ export function TelaAulasOnline() {
           />
         </div>
       )}
+
+      <div className="mb-6">
+        <Cartao titulo="Conteúdo por trilha">
+          <div className="px-4 py-4">
+            <Barras itens={porTrilha} />
+          </div>
+        </Cartao>
+      </div>
 
       <div className="mb-6">
         <AvisoDoYouTube />
@@ -158,7 +182,7 @@ export function TelaAulasOnline() {
 function AvisoDoYouTube() {
   return (
     <div
-      className="rounded-sm border border-line bg-surface px-4 py-3"
+      className="rounded-cartao border border-line-soft bg-surface px-4 py-3 shadow-cartao"
       style={{ borderLeft: "3px solid var(--ink-3)" }}
     >
       <p className="etiqueta mb-1.5">Como os vídeos são hospedados</p>
